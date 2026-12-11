@@ -25,11 +25,35 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Restore signing key
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.BEATLAB_KEYSTORE_B64 }}
+        run: |
+          # Without the fixed key every build would get a new signature and could not update the app.
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::The BEATLAB_KEYSTORE_B64 secret is missing. Add it in Settings > Secrets and variables > Actions." | tee build.log
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/beatlab-release.jks"
+          echo "BEATLAB_KEYSTORE=$RUNNER_TEMP/beatlab-release.jks" >> "$GITHUB_ENV"
+
       - name: Build APK and run unit tests
         shell: bash
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease testDebugUnitTest --stacktrace 2>&1 | tee build.log
+
+      - name: Check APK signature
+        shell: bash
+        run: |
+          EXPECTED="cd3c44dc0d7435acea5394e2bd4a84d535ff302fa138933a0f35e4c558ec8ce5"
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/debug/app-debug.apk; do
+            DIGEST=$("$APKSIGNER" verify --print-certs "$apk" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+            echo "$apk -> $DIGEST"
+            if [ "$DIGEST" != "$EXPECTED" ]; then echo "::error::$apk is not signed with the BEATLAB key" | tee -a build.log; exit 1; fi
+          done
 
       - name: Name APK with version
         id: apk

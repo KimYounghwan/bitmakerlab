@@ -5,6 +5,11 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Fixed signing key so every build can update the previous one. CI restores it from the
+// BEATLAB_KEYSTORE_B64 secret; local builds without it fall back to the debug key.
+val beatlabKeystore: String? = System.getenv("BEATLAB_KEYSTORE")
+val beatlabKeystorePassword: String = System.getenv("BEATLAB_KEYSTORE_PASSWORD") ?: "beatlab-sideload"
+
 android {
     namespace = "com.beatlab.app"
     compileSdk = 35
@@ -13,8 +18,8 @@ android {
         applicationId = "com.beatlab.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.4"
 
         externalNativeBuild {
             cmake {
@@ -27,13 +32,26 @@ android {
         }
     }
 
+    signingConfigs {
+        if (beatlabKeystore != null) {
+            create("beatlab") {
+                storeFile = file(beatlabKeystore)
+                storePassword = beatlabKeystorePassword
+                keyAlias = "beatlab"
+                keyPassword = beatlabKeystorePassword
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (beatlabKeystore != null) signingConfig = signingConfigs.getByName("beatlab")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Sideload builds are signed with the debug key; set up a real upload key before Play Store release.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (beatlabKeystore != null) signingConfigs.getByName("beatlab") else signingConfigs.getByName("debug")
         }
     }
     compileOptions {
