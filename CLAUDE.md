@@ -19,6 +19,7 @@
 - 저장: 목표는 Room/DataStore. v0.1은 앱 내부 저장소의 JSON 파일(`files/projects/*.json`, `files/progress.json`)을 쓴다
 - CI: `.github/workflows/android.yml`이 push마다 APK를 빌드해 GitHub Releases(`beatlab-v<버전>.apk`)에 올리고, 실패하면 로그를 `ci-logs` 브랜치에 올린다
 - 릴리스 알림: 빌드한 APK는 Google 드라이브에 올리지 않는다. 완료 알림(메일)에는 GitHub Releases의 APK 주소를 적는다
+- 시안 먼저: 화면이 바뀌는 작업은 항상 시안(`docs/design/*.dc.html`과 `docs/design/screens/*.png`, 원본 디자인 캔버스)을 먼저 고친 뒤 코드를 바꾼다. 시안을 고치면 메일로 알린다
 - minSdk 26, targetSdk 최신 안정 버전. 라이브러리는 최신 안정 버전 사용.
 
 ## 명령어

@@ -22,10 +22,16 @@ button{font-family:inherit;cursor:pointer}
     </a>
     <div style="flex-grow: 1; display: flex; flex-direction: column">
       <h1 style="margin: 0; font-size: 17px; font-weight: 700">Night Drive</h1>
-      <span style="font-size: 12px; color: #9AA0AE">패턴 A · 2마디 · Am</span>
+      <span style="font-size: 12px; color: #9AA0AE">패턴 A · Am</span>
     </div>
+<a href="SeqGuide.dc.html" aria-label="가이드" style="width: 44px; height: 44px; border-radius: 12px; background: #181A21; color: #C6F432; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path></svg>
+    </a>
     <button aria-label="되돌리기" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #181A21; color: #F2F3F5; display: flex; align-items: center; justify-content: center">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>
+    </button>
+    <button aria-label="다시 하기" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #181A21; color: #6B7080; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"></path><path d="M20 9H9a5 5 0 0 0 0 10h3"></path></svg>
     </button>
   </div>
 
@@ -56,7 +62,12 @@ button{font-family:inherit;cursor:pointer}
   </div>
 
   <div style="margin: 16px 16px 0; display: flex; align-items: center; justify-content: space-between">
-    <span style="font-size: 14px; font-weight: 700">스텝 시퀀서</span>
+    <span style="font-size: 14px; font-weight: 700; flex-grow: 1">스텝 시퀀서</span>
+    <div style="display: flex; gap: 6px; margin-right: 12px">
+      <button aria-label="패턴 A" style="width: 40px; height: 34px; border-radius: 8px; border: none; background: #C6F432; color: #0E0F13; font-size: 13px; font-weight: 700">A</button>
+      <button aria-label="패턴 B" style="width: 40px; height: 34px; border-radius: 8px; border: none; background: #181A21; color: #9AA0AE; font-size: 13px; font-weight: 700">B</button>
+      <button aria-label="패턴 C" style="width: 40px; height: 34px; border-radius: 8px; border: none; background: #181A21; color: #9AA0AE; font-size: 13px; font-weight: 700">C</button>
+    </div>
     <div style="display: flex; gap: 4px; background: #181A21; padding: 3px; border-radius: 10px">
       <sc-for list="{{pages}}" as="pg" hint-placeholder-count="2">
         <button onClick="{{pg.pick}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: none; font-size: 12px; font-family: 'Space Grotesk', sans-serif; background: {{pg.bg}}; color: {{pg.fg}}">{{pg.label}}</button>
@@ -65,10 +76,15 @@ button{font-family:inherit;cursor:pointer}
   </div>
 
   <div style="margin: 10px 16px 0; display: flex; flex-direction: column; gap: 6px">
-    <div style="display: flex; gap: 8px; padding-left: 66px">
-      <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
+    <div style="display: flex; flex-direction: column; gap: 2px; padding-left: 66px">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{beats}}" as="b" hint-placeholder-count="2">
+          <div style="font-size: 10px; font-weight: 700; color: #9AA0AE; background: #181A21; border-radius: 4px; padding: 1px 6px">{{b}}</div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
         <sc-for list="{{colNums}}" as="c" hint-placeholder-count="8">
-          <div style="text-align: center; font-size: 10px; font-family: 'Space Grotesk', sans-serif; color: {{c.color}}">{{c.n}}</div>
+          <div style="text-align: center; font-size: 10px; font-family: 'Space Grotesk', sans-serif; color: {{c.color}}; font-weight: {{c.weight}}">{{c.n}}</div>
         </sc-for>
       </div>
     </div>
@@ -164,7 +180,8 @@ class Component extends DCLogic {
     }));
     const colNums = Array.from({ length: 8 }, (_, i) => {
       const idx = page * 8 + i;
-      return { n: idx + 1, color: playing && idx === step ? '#F2F3F5' : '#6B7080' };
+      const beatStart = idx % 4 === 0;
+      return { n: idx + 1, weight: beatStart ? 700 : 400, color: playing && idx === step ? '#C6F432' : (beatStart ? '#F2F3F5' : '#6B7080') };
     });
     const pages = ['1–8', '9–16'].map((label, i) => ({
       label, bg: i === page ? '#C6F432' : 'transparent', fg: i === page ? '#0E0F13' : '#9AA0AE',
@@ -172,6 +189,7 @@ class Component extends DCLogic {
     }));
     return {
       rows, colNums, pages, playing, stopped: !playing,
+      beats: [(page * 2 + 1) + '박', (page * 2 + 2) + '박'],
       playLabel: playing ? '정지' : '재생',
       bpm: this.state.bpm,
       togglePlay: () => this.togglePlayInner(),

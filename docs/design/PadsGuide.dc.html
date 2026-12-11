@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>드럼 패드 가이드</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex-grow: 1; min-height: 0; overflow: hidden; padding: 12px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="padding: 10px; border-radius: 16px; background: #181A21; display: flex; align-items: center; gap: 8px; box-shadow: 0 0 0 3px #C6F432">
+      <button aria-label="정지" style="width: 52px; height: 52px; border-radius: 26px; border: none; background: #C6F432; color: #0E0F13; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"></path></svg>
+      </button>
+      <button aria-label="녹음" aria-pressed="true" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #FF6A3D; background: rgba(255, 106, 61, 0.2); display: flex; align-items: center; justify-content: center">
+        <span style="width: 14px; height: 14px; border-radius: 7px; background: #FF6A3D"></span>
+      </button>
+      <div style="flex-grow: 1"></div>
+      <button aria-label="BPM 낮추기" style="width: 36px; height: 44px; border-radius: 10px; border: none; background: #23262F; color: #F2F3F5; font-size: 18px">−</button>
+      <div style="width: 58px; text-align: center; display: flex; flex-direction: column">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; line-height: 1">90</span>
+        <span style="font-size: 10px; color: #9AA0AE; letter-spacing: 1px">BPM</span>
+      </div>
+      <button aria-label="BPM 높이기" style="width: 36px; height: 44px; border-radius: 10px; border: none; background: #23262F; color: #F2F3F5; font-size: 18px">+</button>
+      <button aria-label="메트로놈" aria-pressed="true" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #23262F; color: #C6F432; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l4 18H5z"></path><path d="M12 15l5-9"></path></svg>
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #181A21; padding: 4px; border-radius: 12px">
+      <div style="height: 40px; border-radius: 9px; background: #C6F432; color: #0E0F13; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">뱅크 A</div>
+      <div style="height: 40px; border-radius: 9px; color: #9AA0AE; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">뱅크 B</div>
+      <div style="height: 40px; border-radius: 9px; color: #9AA0AE; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">뱅크 C</div>
+      <div style="height: 40px; border-radius: 9px; color: #9AA0AE; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">뱅크 D</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{pads}}" as="pad" hint-placeholder-count="16">
+        <button onClick="{{pad.hit}}" style="aspect-ratio: 1 / 1; border-radius: 14px; border: 2px solid {{pad.border}}; background: {{pad.bg}}; color: {{pad.fg}}; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start">
+          <span style="width: 8px; height: 8px; border-radius: 4px; background: {{pad.dot}}"></span>
+          <span style="font-size: 12px; font-weight: 500; text-align: left; line-height: 1.2">{{pad.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="flex-shrink: 0; background: #121318; padding: 8px 12px">
+    <div style="background: #F2F3F5; color: #0E0F13; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center">
+        <span style="flex-grow: 1; font-size: 12px; font-weight: 700; color: #4A6300; font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif">드럼 패드 가이드 5 / 9</span>
+        <a href="Pads.dc.html" aria-label="가이드 닫기" style="width: 36px; height: 36px; border-radius: 18px; color: #555A66; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </a>
+      </div>
+      <h1 style="margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700">연주를 녹음해요</h1>
+      <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #3A3F4A">빨간 ● 녹음 버튼을 누르면 재생과 녹음이 함께 시작돼요. 메트로놈에 맞춰 킥 패드를 눌러 보세요. 누른 자리가 시퀀서 칸에 자동으로 찍혀요.</p>
+      <div style="display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 10px 12px; background: {{taskBg}}">
+        <span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; border: 2px solid {{checkRing}}; background: {{checkBg}}; display: flex; align-items: center; justify-content: center; color: #C6F432">
+          <sc-if value="{{done}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+        </span>
+        <span style="font-size: 13px; font-weight: 700">{{taskText}}</span>
+      </div>
+      <div style="display: flex; align-items: center">
+        <div style="flex-grow: 1; display: flex; gap: 5px">
+          <sc-for list="{{dots}}" as="d" hint-placeholder-count="9">
+            <span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.c}}"></span>
+          </sc-for>
+        </div>
+        <button style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #C9CCD3; background: transparent; color: #0E0F13; font-size: 14px; margin-right: 8px">이전</button>
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; background: {{nextBg}}; color: {{nextFg}}">{{nextLabel}}</button>
+      </div>
+    </div>
+  </div>
+
+  <nav style="height: 64px; flex-shrink: 0; border-top: 1px solid #262932; background: #121318; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="SeqGuide.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">시퀀서</a>
+    <a href="#" style="text-decoration: none; color: #C6F432; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">패드</a>
+    <a href="Mixer.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">믹서</a>
+    <a href="Arrange.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">곡 구성</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { hit: -1, recorded: false };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const names = ['킥', '스네어', '하이햇', '오픈햇', '클랩', '림샷', '808 C', '808 D#', '탐 로우', '탐 하이', '셰이커', '크래시', '보컬 찹 1', '보컬 찹 2', 'FX 라이저', '스크래치'];
+    const colors = ['#C6F432', '#FF6A3D', '#7FD4FF', '#7FD4FF', '#FF6A3D', '#FF6A3D', '#C6F432', '#C6F432', '#B79CFF', '#B79CFF', '#7FD4FF', '#7FD4FF', '#FFC94D', '#FFC94D', '#B79CFF', '#FFC94D'];
+    const { hit, recorded } = this.state;
+    const done = recorded;
+    return {
+      done,
+      pads: names.map((name, i) => ({
+        name, dot: colors[i],
+        bg: i === hit ? colors[i] : '#1C1E25',
+        fg: i === hit ? '#0E0F13' : '#F2F3F5',
+        border: i === 0 ? '#C6F432' : '#262932',
+        hit: () => {
+          clearTimeout(this.t);
+          this.setState({ hit: i, recorded: this.state.recorded || i === 0 });
+          this.t = setTimeout(() => this.setState({ hit: -1 }), 160);
+        }
+      })),
+      taskBg: done ? '#C6F432' : '#E6E8EC',
+      checkRing: done ? '#0E0F13' : '#9AA0AE',
+      checkBg: done ? '#0E0F13' : 'transparent',
+      taskText: done ? '완료! 녹음 중에 킥 패드 누르기' : '해보기: 녹음 중에 킥 패드 누르기',
+      nextLabel: done ? '다음' : '건너뛰기',
+      nextBg: done ? '#0E0F13' : '#C9CCD3',
+      nextFg: done ? '#C6F432' : '#0E0F13',
+      dots: Array.from({ length: 9 }, (_, i) => ({ w: i === 4 ? 16 : 6, c: i <= 4 ? '#0E0F13' : '#C9CCD3' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

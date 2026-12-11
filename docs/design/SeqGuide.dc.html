@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스텝 시퀀서 가이드</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex-grow: 1; min-height: 0; overflow: hidden; padding: 12px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 6px">
+      <span style="font-size: 14px; font-weight: 700; flex-grow: 1">스텝 시퀀서 · 가이드 연습</span>
+      <div style="display: flex; gap: 4px; background: #181A21; padding: 3px; border-radius: 10px; box-shadow: {{pagesRing}}">
+        <sc-for list="{{pages}}" as="pg" hint-placeholder-count="2">
+          <button onClick="{{pg.pick}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: none; font-size: 12px; font-family: 'Space Grotesk', sans-serif; background: {{pg.bg}}; color: {{pg.fg}}">{{pg.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 2px; padding-left: 66px">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{beats}}" as="b" hint-placeholder-count="2">
+          <div style="font-size: 10px; font-weight: 700; color: #9AA0AE; background: #181A21; border-radius: 4px; padding: 1px 6px">{{b}}</div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{colNums}}" as="c" hint-placeholder-count="8">
+          <div style="text-align: center; font-size: 10px; font-family: 'Space Grotesk', sans-serif; color: {{c.color}}; font-weight: {{c.weight}}">{{c.n}}</div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 4px; margin: -4px; border-radius: 14px; box-shadow: 0 0 0 3px #C6F432">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <div style="display: flex; gap: 8px; align-items: center">
+          <div style="width: 58px; height: 44px; box-sizing: border-box; border-radius: 10px; border: 1px solid #262932; background: #181A21; font-size: 11px; display: flex; align-items: center; gap: 4px; padding: 0 5px; white-space: nowrap">
+            <span style="width: 6px; height: 6px; border-radius: 3px; background: {{r.dot}}"></span>{{r.name}}
+          </div>
+          <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
+            <sc-for list="{{r.cells}}" as="cell" hint-placeholder-count="8">
+              <button aria-label="{{cell.label}}" aria-pressed="{{cell.on}}" onClick="{{cell.toggle}}" style="height: 44px; border-radius: 8px; border: none; background: {{cell.bg}}; padding: 0"></button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="flex-shrink: 0; background: #121318; padding: 8px 12px">
+    <div style="background: #F2F3F5; color: #0E0F13; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center">
+        <span style="flex-grow: 1; font-size: 12px; font-weight: 700; color: #4A6300; font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif">스텝 시퀀서 가이드 3 / 10</span>
+        <a href="Sequencer.dc.html" aria-label="가이드 닫기" style="width: 36px; height: 36px; border-radius: 18px; color: #555A66; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </a>
+      </div>
+      <h1 style="margin: 0; font-size: 17px; line-height: 1.35; font-weight: 700">킥으로 박자를 찍어요</h1>
+      <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #3A3F4A">킥은 ‘쿵’ 하는 가장 낮은 북소리예요. 박마다 킥을 넣으면 기본 박자가 생겨요. 킥 줄의 1번과 5번 칸을 탭한 뒤, 오른쪽 위 ‘9–16’을 눌러 9번과 13번 칸도 탭하세요.</p>
+      <div style="display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 10px 12px; background: {{taskBg}}">
+        <span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; border: 2px solid {{checkRing}}; background: {{checkBg}}; display: flex; align-items: center; justify-content: center; color: #C6F432">
+          <sc-if value="{{done}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+        </span>
+        <span style="font-size: 13px; font-weight: 700">{{taskText}}</span>
+      </div>
+      <div style="display: flex; align-items: center">
+        <div style="flex-grow: 1; display: flex; gap: 5px">
+          <sc-for list="{{dots}}" as="d" hint-placeholder-count="10">
+            <span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.c}}"></span>
+          </sc-for>
+        </div>
+        <button style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #C9CCD3; background: transparent; color: #0E0F13; font-size: 14px; margin-right: 8px">이전</button>
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; background: {{nextBg}}; color: {{nextFg}}">{{nextLabel}}</button>
+      </div>
+    </div>
+  </div>
+
+  <nav style="height: 64px; flex-shrink: 0; border-top: 1px solid #262932; background: #121318; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="#" style="text-decoration: none; color: #C6F432; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">시퀀서</a>
+    <a href="PadsGuide.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">패드</a>
+    <a href="Mixer.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">믹서</a>
+    <a href="Arrange.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">곡 구성</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const g = Array.from({ length: 6 }, () => Array(16).fill(false));
+    g[0][0] = true; g[0][4] = true;
+    this.state = { grid: g, page: 0 };
+  }
+  renderVals() {
+    const names = ['킥', '스네어', '하이햇', '오픈햇', '클랩', '808'];
+    const dots = ['#C6F432', '#FF6A3D', '#7FD4FF', '#7FD4FF', '#FF6A3D', '#C6F432'];
+    const { grid, page } = this.state;
+    const done = [0, 4, 8, 12].every((s) => grid[0][s]);
+    const rows = grid.map((row, ri) => ({
+      name: names[ri], dot: dots[ri],
+      cells: row.slice(page * 8, page * 8 + 8).map((on, i) => {
+        const idx = page * 8 + i;
+        return {
+          on: on ? 'true' : 'false',
+          label: names[ri] + ' ' + (idx + 1) + '번 칸',
+          bg: on ? '#C6F432' : (idx % 4 === 0 ? '#262932' : '#1C1E25'),
+          toggle: () => {
+            const n = this.state.grid.map((r) => r.slice());
+            n[ri][idx] = !n[ri][idx];
+            this.setState({ grid: n });
+          }
+        };
+      })
+    }));
+    const colNums = Array.from({ length: 8 }, (_, i) => {
+      const idx = page * 8 + i;
+      const beat = idx % 4 === 0;
+      return { n: idx + 1, weight: beat ? 700 : 400, color: beat ? '#F2F3F5' : '#6B7080' };
+    });
+    return {
+      rows, colNums, done,
+      beats: [(page * 2 + 1) + '박', (page * 2 + 2) + '박'],
+      pages: ['1–8', '9–16'].map((label, i) => ({
+        label, bg: i === page ? '#C6F432' : 'transparent', fg: i === page ? '#0E0F13' : '#9AA0AE',
+        pick: () => this.setState({ page: i })
+      })),
+      pagesRing: page === 0 && grid[0][0] && grid[0][4] && !done ? '0 0 0 2px #C6F432' : 'none',
+      taskBg: done ? '#C6F432' : '#E6E8EC',
+      checkRing: done ? '#0E0F13' : '#9AA0AE',
+      checkBg: done ? '#0E0F13' : 'transparent',
+      taskText: done ? '완료! 킥 1·5·9·13번 칸 켜기' : '해보기: 킥 1·5·9·13번 칸 켜기',
+      nextLabel: done ? '다음' : '건너뛰기',
+      nextBg: done ? '#0E0F13' : '#C9CCD3',
+      nextFg: done ? '#C6F432' : '#0E0F13',
+      dots: Array.from({ length: 10 }, (_, i) => ({ w: i === 2 ? 16 : 6, c: i <= 2 ? '#0E0F13' : '#C9CCD3' }))
+    };
+  }
+}
+</script>
+</body>
+</html>
