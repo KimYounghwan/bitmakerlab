@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>드럼 패드</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 14px 16px 0; display: flex; align-items: center; gap: 10px">
+    <a href="Main.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; border-radius: 12px; background: #181A21; color: #F2F3F5; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex-grow: 1; font-size: 17px; font-weight: 700">드럼 패드</h1>
+    <button style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #262932; background: #181A21; color: #F2F3F5; font-size: 13px; display: flex; align-items: center; gap: 6px">
+      Boom Bap Kit
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+  </div>
+
+  <div style="margin: 16px 16px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; background: #181A21; padding: 4px; border-radius: 12px">
+    <sc-for list="{{banks}}" as="b" hint-placeholder-count="4">
+      <button onClick="{{b.pick}}" style="height: 40px; border-radius: 9px; border: none; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; background: {{b.bg}}; color: {{b.fg}}">뱅크 {{b.id}}</button>
+    </sc-for>
+  </div>
+
+  <div style="margin: 14px 16px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+    <sc-for list="{{pads}}" as="pad" hint-placeholder-count="16">
+      <button onClick="{{pad.hit}}" style="aspect-ratio: 1 / 1; border-radius: 14px; border: 2px solid {{pad.border}}; background: {{pad.bg}}; color: {{pad.fg}}; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; box-shadow: {{pad.glow}}">
+        <span style="width: 8px; height: 8px; border-radius: 4px; background: {{pad.dot}}"></span>
+        <span style="font-size: 12px; font-weight: 500; text-align: left; line-height: 1.2">{{pad.name}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="margin: 14px 16px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <button onClick="{{toggleRepeat}}" aria-pressed="{{repeatPressed}}" style="height: 44px; border-radius: 12px; border: 1px solid {{repeatBorder}}; background: #181A21; color: {{repeatFg}}; font-size: 13px; font-weight: 500">노트 반복 1/16</button>
+    <button style="height: 44px; border-radius: 12px; border: 1px solid #262932; background: #181A21; color: #F2F3F5; font-size: 13px">퀀타이즈 1/16</button>
+    <button style="height: 44px; border-radius: 12px; border: 1px solid #262932; background: #181A21; color: #F2F3F5; font-size: 13px">16 레벨</button>
+  </div>
+
+  <div style="margin: 14px 16px 0; padding: 14px; border-radius: 16px; background: #181A21; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 14px; font-weight: 700">{{selName}} · 샘플 편집</span>
+      <div style="display: flex; gap: 6px">
+        <button style="height: 32px; padding: 0 10px; border-radius: 8px; border: none; background: #23262F; color: #F2F3F5; font-size: 12px">찹</button>
+        <button style="height: 32px; padding: 0 10px; border-radius: 8px; border: none; background: #23262F; color: #F2F3F5; font-size: 12px">리버스</button>
+        <button style="height: 32px; padding: 0 10px; border-radius: 8px; border: none; background: #23262F; color: #F2F3F5; font-size: 12px">녹음</button>
+      </div>
+    </div>
+    <div style="position: relative; height: 64px; border-radius: 10px; background: #121318; display: flex; align-items: center; justify-content: center; gap: 2px; overflow: hidden">
+      <sc-for list="{{wave}}" as="w" hint-placeholder-count="48">
+        <div style="width: 4px; height: {{w.h}}px; border-radius: 2px; background: {{w.c}}"></div>
+      </sc-for>
+      <div style="position: absolute; left: 62px; top: 0; bottom: 0; width: 3px; background: #F2F3F5"></div>
+      <div style="position: absolute; right: 62px; top: 0; bottom: 0; width: 3px; background: #F2F3F5"></div>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9AA0AE; font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif">
+      <span>시작 0.012s</span><span>끝 0.418s</span><span>게인 −2.0dB</span>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <nav style="height: 64px; border-top: 1px solid #262932; background: #121318; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Sequencer.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">시퀀서</a>
+    <a href="#" style="text-decoration: none; color: #C6F432; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">패드</a>
+    <a href="Mixer.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">믹서</a>
+    <a href="Arrange.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">곡 구성</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { bank: 0, sel: 0, hit: -1, repeat: false };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const names = ['킥', '스네어', '클로즈햇', '오픈햇', '클랩', '림샷', '808 C', '808 D#', '탐 로우', '탐 하이', '셰이커', '크래시', '보컬 찹 1', '보컬 찹 2', 'FX 라이저', '스크래치'];
+    const colors = ['#C6F432', '#FF6A3D', '#7FD4FF', '#7FD4FF', '#FF6A3D', '#FF6A3D', '#C6F432', '#C6F432', '#B79CFF', '#B79CFF', '#7FD4FF', '#7FD4FF', '#FFC94D', '#FFC94D', '#B79CFF', '#FFC94D'];
+    const { bank, sel, hit, repeat } = this.state;
+    const pads = names.map((name, i) => {
+      const isHit = i === hit, isSel = i === sel;
+      return {
+        name, dot: colors[i],
+        bg: isHit ? colors[i] : '#1C1E25',
+        fg: isHit ? '#0E0F13' : '#F2F3F5',
+        border: isSel ? colors[i] : '#262932',
+        glow: isHit ? '0 0 24px ' + colors[i] + '66' : 'none',
+        hit: () => {
+          clearTimeout(this.t);
+          this.setState({ hit: i, sel: i });
+          this.t = setTimeout(() => this.setState({ hit: -1 }), 160);
+        }
+      };
+    });
+    const banks = ['A', 'B', 'C', 'D'].map((id, i) => ({
+      id, bg: i === bank ? '#C6F432' : 'transparent', fg: i === bank ? '#0E0F13' : '#9AA0AE',
+      pick: () => this.setState({ bank: i })
+    }));
+    const hs = [6, 10, 22, 44, 52, 48, 40, 34, 30, 36, 28, 24, 22, 26, 20, 18, 16, 20, 14, 12, 14, 12, 10, 12, 10, 9, 10, 8, 9, 8, 7, 8, 6, 7, 6, 5, 6, 5, 4, 5, 4, 4, 3, 4, 3, 3, 2, 2];
+    const wave = hs.map((h, i) => ({ h, c: i >= 7 && i <= 40 ? colors[sel] : '#3A3D47' }));
+    return {
+      pads, banks, wave, selName: names[sel],
+      toggleRepeat: () => this.setState({ repeat: !repeat }),
+      repeatPressed: repeat ? 'true' : 'false',
+      repeatBorder: repeat ? '#C6F432' : '#262932',
+      repeatFg: repeat ? '#C6F432' : '#F2F3F5'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>사용법 튜토리얼</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; left: 16px; right: 16px; top: 20px; height: 44px; display: flex; align-items: center; gap: 10px">
+    <div style="width: 44px; height: 44px; border-radius: 12px; background: #181A21"></div>
+    <div style="font-size: 17px; font-weight: 700">새 비트</div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 16px; right: 16px; top: 80px; height: 72px; border-radius: 16px; background: #181A21; display: flex; align-items: center; gap: 10px; padding: 0 10px; box-sizing: border-box">
+    <div style="width: 52px; height: 52px; border-radius: 26px; background: #C6F432"></div>
+    <div style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #33363F"></div>
+    <div style="flex-grow: 1"></div>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">90</div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 16px; right: 16px; top: 172px; display: flex; flex-direction: column; gap: 6px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+      <div style="display: flex; gap: 8px">
+        <div style="width: 58px; height: 44px; border-radius: 10px; background: #181A21; font-size: 12px; display: flex; align-items: center; padding-left: 10px; box-sizing: border-box">{{r.name}}</div>
+        <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="8">
+            <div style="height: 44px; border-radius: 8px; background: {{c}}"></div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 16px; right: 16px; top: 498px; height: 128px; border-radius: 16px; background: #181A21"></div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; border-top: 1px solid #262932; background: #121318; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 13px; color: #9AA0AE; text-align: center; line-height: 64px">
+    <span style="color: #C6F432">시퀀서</span><span>패드</span><span>믹서</span><span>곡 구성</span>
+  </div>
+
+  <div style="position: absolute; top: {{spot.top}}px; left: {{spot.left}}px; width: {{spot.w}}px; height: {{spot.h}}px; border-radius: 18px; border: 2px solid #C6F432; box-shadow: 0 0 0 9999px rgba(8, 9, 12, 0.78); pointer-events: none"></div>
+
+  <div style="position: absolute; left: 20px; right: 20px; top: {{cardTop}}px; background: #F2F3F5; color: #0E0F13; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.5)">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 12px; font-weight: 700; color: #4A6300; font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif">사용법 {{num}} / 4</span>
+      <a href="Main.dc.html" style="font-size: 13px; color: #555A66; text-decoration: none; padding: 6px 0">건너뛰기</a>
+    </div>
+    <h1 style="margin: 0; font-size: 20px; line-height: 1.35; font-weight: 700">{{title}}</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #3A3F4A">{{body}}</p>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px">
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{dots}}" as="d" hint-placeholder-count="4">
+          <span style="width: {{d.w}}px; height: 8px; border-radius: 4px; background: {{d.c}}"></span>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <sc-if value="{{hasPrev}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{prev}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #C9CCD3; background: transparent; color: #0E0F13; font-size: 14px">이전</button>
+        </sc-if>
+        <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{next}}" style="height: 44px; padding: 0 20px; border-radius: 12px; border: none; background: #0E0F13; color: #F2F3F5; font-size: 14px; font-weight: 700">다음</button>
+        </sc-if>
+        <sc-if value="{{isLast}}" hint-placeholder-val="{{ false }}">
+          <a href="Learn.dc.html" style="height: 44px; padding: 0 18px; border-radius: 12px; background: #0E0F13; color: #C6F432; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center">첫 미션 시작</a>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0 }; }
+  renderVals() {
+    const steps = [
+      { title: '재생 버튼으로 패턴을 들어보세요', body: '▶를 누르면 지금 찍힌 비트가 반복 재생돼요. 오른쪽 숫자는 BPM(빠르기)이에요. +/−로 바꾸거나 숫자를 길게 눌러 직접 입력할 수 있어요.', spot: { top: 74, left: 10, w: 370, h: 84 }, cardTop: 180 },
+      { title: '칸을 탭하면 소리가 켜져요', body: '한 줄이 악기 하나, 한 칸이 16분음표 하나예요. 탭하면 켜지고 다시 탭하면 꺼져요. 길게 누르면 세기(벨로시티)를 바꿀 수 있어요.', spot: { top: 166, left: 10, w: 370, h: 312 }, cardTop: 500 },
+      { title: '악기 이름을 눌러 소리를 다듬어요', body: '킥, 스네어 같은 악기 이름을 누르면 아래에 볼륨·피치·스윙·디케이 조절이 나와요. 다른 소리로 바꾸려면 이름을 길게 누르세요.', spot: { top: 166, left: 10, w: 74, h: 312 }, cardTop: 500 },
+      { title: '아래 탭으로 작업 화면을 옮겨요', body: '패드에서 손으로 연주해 녹음하고, 믹서에서 음량과 이펙트를 맞추고, 곡 구성에서 패턴을 이어 한 곡으로 만들어요.', spot: { top: 774, left: 6, w: 378, h: 66 }, cardTop: 420 }
+    ];
+    const i = this.state.i, s = steps[i];
+    const pat = ['x...x...', '..x...x.', 'xxxxxxxx', '.......x', '..x....x', 'x.....x.'];
+    const names = ['킥', '스네어', '하이햇', '오픈햇', '클랩', '808'];
+    return {
+      rows: pat.map((p, r) => ({ name: names[r], cells: p.split('').map((ch, k) => ch === 'x' ? '#C6F432' : (k % 4 === 0 ? '#262932' : '#1C1E25')) })),
+      spot: s.spot, cardTop: s.cardTop, title: s.title, body: s.body, num: i + 1,
+      dots: steps.map((_, k) => ({ w: k === i ? 20 : 8, c: k === i ? '#0E0F13' : '#C9CCD3' })),
+      hasPrev: i > 0, hasNext: i < 3, isLast: i === 3,
+      prev: () => this.setState({ i: Math.max(0, i - 1) }),
+      next: () => this.setState({ i: Math.min(3, i + 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

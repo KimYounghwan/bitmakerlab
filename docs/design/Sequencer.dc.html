@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스텝 시퀀서</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 14px 16px 0; display: flex; align-items: center; gap: 10px">
+    <a href="Main.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; border-radius: 12px; background: #181A21; color: #F2F3F5; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <div style="flex-grow: 1; display: flex; flex-direction: column">
+      <h1 style="margin: 0; font-size: 17px; font-weight: 700">Night Drive</h1>
+      <span style="font-size: 12px; color: #9AA0AE">패턴 A · 2마디 · Am</span>
+    </div>
+    <button aria-label="되돌리기" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #181A21; color: #F2F3F5; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>
+    </button>
+  </div>
+
+  <div style="margin: 14px 16px 0; padding: 10px; border-radius: 16px; background: #181A21; display: flex; align-items: center; gap: 8px">
+    <button aria-label="{{playLabel}}" onClick="{{togglePlay}}" style="width: 52px; height: 52px; border-radius: 26px; border: none; background: #C6F432; color: #0E0F13; display: flex; align-items: center; justify-content: center">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+      </sc-if>
+      <sc-if value="{{stopped}}" hint-placeholder-val="{{ true }}">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"></path></svg>
+      </sc-if>
+    </button>
+    <button aria-label="녹음" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #33363F; background: transparent; display: flex; align-items: center; justify-content: center">
+      <span style="width: 14px; height: 14px; border-radius: 7px; background: #FF6A3D"></span>
+    </button>
+    <div style="flex-grow: 1"></div>
+    <div style="display: flex; align-items: center; gap: 4px">
+      <button aria-label="BPM 낮추기" onClick="{{bpmDown}}" style="width: 36px; height: 44px; border-radius: 10px; border: none; background: #23262F; color: #F2F3F5; font-size: 18px">−</button>
+      <div style="width: 58px; text-align: center; display: flex; flex-direction: column">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; line-height: 1">{{bpm}}</span>
+        <span style="font-size: 10px; color: #9AA0AE; letter-spacing: 1px">BPM</span>
+      </div>
+      <button aria-label="BPM 높이기" onClick="{{bpmUp}}" style="width: 36px; height: 44px; border-radius: 10px; border: none; background: #23262F; color: #F2F3F5; font-size: 18px">+</button>
+    </div>
+    <button aria-label="메트로놈" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #23262F; color: #C6F432; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l4 18H5z"></path><path d="M12 15l5-9"></path></svg>
+    </button>
+  </div>
+
+  <div style="margin: 16px 16px 0; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 14px; font-weight: 700">스텝 시퀀서</span>
+    <div style="display: flex; gap: 4px; background: #181A21; padding: 3px; border-radius: 10px">
+      <sc-for list="{{pages}}" as="pg" hint-placeholder-count="2">
+        <button onClick="{{pg.pick}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: none; font-size: 12px; font-family: 'Space Grotesk', sans-serif; background: {{pg.bg}}; color: {{pg.fg}}">{{pg.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="margin: 10px 16px 0; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; gap: 8px; padding-left: 66px">
+      <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{colNums}}" as="c" hint-placeholder-count="8">
+          <div style="text-align: center; font-size: 10px; font-family: 'Space Grotesk', sans-serif; color: {{c.color}}">{{c.n}}</div>
+        </sc-for>
+      </div>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+      <div style="display: flex; gap: 8px; align-items: center">
+        <button onClick="{{r.select}}" style="width: 58px; height: 44px; border-radius: 10px; border: 1px solid {{r.labelBorder}}; background: #181A21; color: #F2F3F5; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 6px; padding: 0 8px">
+          <span style="width: 6px; height: 6px; border-radius: 3px; background: {{r.dot}}"></span>{{r.name}}
+        </button>
+        <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{r.cells}}" as="cell" hint-placeholder-count="8">
+            <button aria-label="{{cell.label}}" aria-pressed="{{cell.on}}" onClick="{{cell.toggle}}" style="height: 44px; border-radius: 8px; border: 2px solid {{cell.border}}; background: {{cell.bg}}; padding: 0"></button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin: 16px 16px 0; padding: 14px; border-radius: 16px; background: #181A21; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 14px; font-weight: 700">{{selName}} 설정</span>
+      <span style="font-size: 12px; color: #9AA0AE">탭: 켜기 · 길게 누르기: 벨로시티</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{knobs}}" as="k" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <div style="width: 48px; height: 48px; border-radius: 24px; background: conic-gradient(#C6F432 0 {{k.deg}}deg, #2C2F38 {{k.deg}}deg 360deg); display: flex; align-items: center; justify-content: center">
+            <div style="width: 36px; height: 36px; border-radius: 18px; background: #181A21; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 12px">{{k.val}}</div>
+          </div>
+          <span style="font-size: 11px; color: #9AA0AE">{{k.name}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <nav style="height: 64px; border-top: 1px solid #262932; background: #121318; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="#" style="text-decoration: none; color: #C6F432; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">시퀀서</a>
+    <a href="Pads.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">패드</a>
+    <a href="Mixer.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">믹서</a>
+    <a href="Arrange.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">곡 구성</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const p = (s) => s.split('').map((ch) => ch === 'x');
+    this.state = {
+      playing: false, bpm: 92, page: 0, step: 0, sel: 0,
+      grid: [
+        p('x.....x...x.....'),
+        p('....x.......x...'),
+        p('x.x.x.x.x.x.x.xx'),
+        p('.......x.......x'),
+        p('....x.......x..x'),
+        p('x.........x.....')
+      ]
+    };
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  togglePlayInner() {
+    if (this.state.playing) { clearInterval(this.timer); this.setState({ playing: false }); return; }
+    this.setState({ playing: true });
+    this.timer = setInterval(() => {
+      const next = (this.state.step + 1) % 16;
+      this.setState({ step: next, page: Math.floor(next / 8) });
+    }, 60000 / this.state.bpm / 4);
+  }
+  renderVals() {
+    const names = ['킥', '스네어', '하이햇', '오픈햇', '클랩', '808'];
+    const dots = ['#C6F432', '#FF6A3D', '#7FD4FF', '#7FD4FF', '#FF6A3D', '#C6F432'];
+    const { grid, page, step, sel, playing } = this.state;
+    const rows = grid.map((row, ri) => ({
+      name: names[ri], dot: dots[ri],
+      labelBorder: ri === sel ? '#C6F432' : '#262932',
+      select: () => this.setState({ sel: ri }),
+      cells: row.slice(page * 8, page * 8 + 8).map((on, i) => {
+        const idx = page * 8 + i;
+        const head = playing && idx === step;
+        return {
+          on: on ? 'true' : 'false',
+          label: names[ri] + ' ' + (idx + 1) + '스텝',
+          bg: on ? '#C6F432' : (idx % 4 === 0 ? '#262932' : '#1C1E25'),
+          border: head ? '#F2F3F5' : 'transparent',
+          toggle: () => {
+            const g = this.state.grid.map((r) => r.slice());
+            g[ri][idx] = !g[ri][idx];
+            this.setState({ grid: g });
+          }
+        };
+      })
+    }));
+    const colNums = Array.from({ length: 8 }, (_, i) => {
+      const idx = page * 8 + i;
+      return { n: idx + 1, color: playing && idx === step ? '#F2F3F5' : '#6B7080' };
+    });
+    const pages = ['1–8', '9–16'].map((label, i) => ({
+      label, bg: i === page ? '#C6F432' : 'transparent', fg: i === page ? '#0E0F13' : '#9AA0AE',
+      pick: () => this.setState({ page: i })
+    }));
+    return {
+      rows, colNums, pages, playing, stopped: !playing,
+      playLabel: playing ? '정지' : '재생',
+      bpm: this.state.bpm,
+      togglePlay: () => this.togglePlayInner(),
+      bpmDown: () => this.setState({ bpm: Math.max(40, this.state.bpm - 1) }),
+      bpmUp: () => this.setState({ bpm: Math.min(200, this.state.bpm + 1) }),
+      selName: names[sel],
+      knobs: [
+        { name: '볼륨', val: '80', deg: 288 },
+        { name: '피치', val: '0', deg: 180 },
+        { name: '스윙', val: '56%', deg: 200 },
+        { name: '디케이', val: '0.4s', deg: 140 }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

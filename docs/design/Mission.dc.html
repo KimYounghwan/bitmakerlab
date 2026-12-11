@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>미션 진행</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 16px 16px 0; display: flex; align-items: center; gap: 12px">
+    <a href="Learn.dc.html" aria-label="미션 나가기" style="width: 44px; height: 44px; border-radius: 12px; background: #181A21; color: #F2F3F5; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+    <div style="flex-grow: 1; height: 12px; border-radius: 6px; background: #23262F"><div style="height: 12px; border-radius: 6px; width: {{pct}}%; background: #C6F432"></div></div>
+    <span style="font-size: 13px; font-weight: 700; font-family: 'Space Grotesk', sans-serif">{{okCount}}/{{total}}</span>
+  </div>
+
+  <div style="margin: 18px 16px 0; display: flex; gap: 12px; align-items: flex-start">
+    <div aria-hidden="true" style="flex-shrink: 0; width: 48px; height: 48px; border-radius: 24px; background: #C6F432; color: #0E0F13; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"></path></svg>
+    </div>
+    <div style="flex-grow: 1; background: #181A21; border-radius: 4px 18px 18px 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 700; color: #C6F432">미션 5 · 첫 붐뱁 비트 완성</span>
+      <h1 style="margin: 0; font-size: 17px; line-height: 1.4; font-weight: 700">점선 칸을 모두 채워 한 마디 비트를 만들어 보세요</h1>
+      <span style="font-size: 13px; line-height: 1.5; color: #9AA0AE">점선이 없는 칸은 비워 두세요. 다 채우면 재생해서 들어볼 수 있어요.</span>
+    </div>
+  </div>
+
+  <div style="margin: 16px 16px 0; display: flex; flex-direction: column; gap: 6px">
+    <sc-for list="{{tasks}}" as="t" hint-placeholder-count="3">
+      <div style="height: 40px; padding: 0 12px; border-radius: 12px; background: #121318; display: flex; align-items: center; gap: 10px; font-size: 14px">
+        <span style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid {{t.ring}}; background: {{t.bg}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #0E0F13">
+          <sc-if value="{{t.ok}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+        </span>
+        <span style="color: {{t.fg}}">{{t.label}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin: 18px 16px 0; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; gap: 8px; padding-left: 66px">
+      <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; font-size: 10px; color: #6B7080; text-align: center; font-family: 'Space Grotesk', sans-serif">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+      </div>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+      <div style="display: flex; gap: 8px; align-items: center">
+        <div style="width: 58px; height: 52px; border-radius: 10px; background: #181A21; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center">{{r.name}}</div>
+        <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="8">
+            <button aria-label="{{c.label}}" aria-pressed="{{c.pressed}}" onClick="{{c.toggle}}" style="height: 52px; border-radius: 9px; padding: 0; border: 2px {{c.borderStyle}} {{c.border}}; background: {{c.bg}}"></button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+    <div style="display: flex; gap: 14px; padding-left: 66px; font-size: 11px; color: #9AA0AE">
+      <span style="display: flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 2px dashed #C6F432"></span>채울 칸</span>
+      <span style="display: flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #FF6A3D"></span>잘못 찍은 칸</span>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+
+  <sc-if value="{{cleared}}" hint-placeholder-val="{{ false }}">
+    <div style="margin: 0 16px 10px; padding: 12px 14px; border-radius: 14px; background: rgba(198, 244, 50, 0.12); color: #C6F432; font-size: 14px; font-weight: 700">완벽해요! 비트가 완성됐어요.</div>
+  </sc-if>
+  <div style="padding: 0 16px 20px; display: flex; gap: 8px">
+    <button aria-label="힌트" style="width: 56px; height: 56px; border-radius: 16px; border: 1px solid #33363F; background: transparent; color: #FFC94D; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path></svg>
+    </button>
+    <button aria-label="미리 듣기" style="width: 56px; height: 56px; border-radius: 16px; border: 1px solid #33363F; background: transparent; color: #F2F3F5; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"></path></svg>
+    </button>
+    <sc-if value="{{cleared}}" hint-placeholder-val="{{ false }}">
+      <a href="Complete.dc.html" style="flex-grow: 1; height: 56px; border-radius: 16px; background: #C6F432; color: #0E0F13; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">미션 완료</a>
+    </sc-if>
+    <sc-if value="{{notCleared}}" hint-placeholder-val="{{ true }}">
+      <div style="flex-grow: 1; height: 56px; border-radius: 16px; background: #23262F; color: #9AA0AE; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{remainText}}</div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.target = [[0, 3, 5], [2, 6], [0, 2, 4, 6]];
+    this.state = { grid: [
+      [true, false, false, true, false, true, false, false],
+      [false, false, true, false, false, false, false, false],
+      [false, false, false, false, false, false, false, false]
+    ] };
+  }
+  renderVals() {
+    const names = ['킥', '스네어', '하이햇'];
+    const labels = ['킥: 1 · 4 · 6번 칸', '스네어: 3 · 7번 칸 (백비트)', '하이햇: 홀수 칸마다'];
+    const g = this.state.grid;
+    let ok = 0, wrong = 0, total = 0;
+    const rowOk = [];
+    const rows = g.map((row, r) => {
+      const tg = this.target[r];
+      let rowGood = true;
+      const cells = row.map((on, i) => {
+        const want = tg.indexOf(i) >= 0;
+        if (want) total++;
+        if (want && on) ok++;
+        if (!want && on) wrong++;
+        if (want !== on) rowGood = false;
+        return {
+          label: names[r] + ' ' + (i + 1) + '번 칸',
+          pressed: on ? 'true' : 'false',
+          bg: on ? (want ? '#C6F432' : '#FF6A3D') : (i % 4 === 0 ? '#23262F' : '#1A1C23'),
+          border: want && !on ? '#C6F432' : 'transparent',
+          borderStyle: want && !on ? 'dashed' : 'solid',
+          toggle: () => {
+            const n = this.state.grid.map((x) => x.slice());
+            n[r][i] = !n[r][i];
+            this.setState({ grid: n });
+          }
+        };
+      });
+      rowOk.push(rowGood);
+      return { name: names[r], cells };
+    });
+    const cleared = ok === total && wrong === 0;
+    const left = total - ok;
+    return {
+      rows, okCount: ok, total, pct: Math.round((ok / total) * 100),
+      tasks: labels.map((label, r) => ({ label, ok: rowOk[r], ring: rowOk[r] ? '#C6F432' : '#3A3D47', bg: rowOk[r] ? '#C6F432' : 'transparent', fg: rowOk[r] ? '#9AA0AE' : '#F2F3F5' })),
+      cleared, notCleared: !cleared,
+      remainText: wrong > 0 ? '잘못 찍은 칸 ' + wrong + '개를 지워주세요' : left + '칸 남았어요'
+    };
+  }
+}
+</script>
+</body>
+</html>

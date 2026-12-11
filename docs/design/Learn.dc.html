@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>미션 코스 맵</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 16px 16px 0; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700">배우기</h1>
+      <div style="display: flex; gap: 8px">
+        <div style="height: 36px; padding: 0 12px; border-radius: 18px; background: #181A21; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #FF8A5C">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"></path></svg>7일 연속
+        </div>
+        <div style="height: 36px; padding: 0 12px; border-radius: 18px; background: #181A21; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #FFC94D; font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"></path></svg>1,240 XP
+        </div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #181A21; padding: 4px; border-radius: 14px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+        <button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="height: 48px; border-radius: 11px; border: none; background: {{t.bg}}; color: {{t.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">
+          <span style="font-size: 14px; font-weight: 700">{{t.name}}</span>
+          <span style="font-size: 11px; opacity: .8">{{t.sub}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="padding: 14px 16px; border-radius: 16px; background: #181A21; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 15px; font-weight: 700">{{course.title}}</span>
+        <span style="font-size: 12px; color: #9AA0AE; font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif">{{course.count}}</span>
+      </div>
+      <div style="height: 8px; border-radius: 4px; background: #23262F"><div style="height: 8px; border-radius: 4px; width: {{course.pct}}%; background: #C6F432"></div></div>
+      <span style="font-size: 12px; color: #9AA0AE">{{course.note}}</span>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{missions}}" as="m" hint-placeholder-count="6">
+      <div style="display: flex; align-items: center; gap: 14px; padding-left: {{m.indent}}px; opacity: {{m.opacity}}">
+        <a href="{{m.href}}" aria-label="{{m.aria}}" style="flex-shrink: 0; width: 60px; height: 60px; border-radius: 30px; background: {{m.bg}}; color: {{m.fg}}; border: 3px solid {{m.ring}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; box-shadow: {{m.glow}}; text-decoration: none">
+          <sc-if value="{{m.done}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+          <sc-if value="{{m.current}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"></path></svg></sc-if>
+          <sc-if value="{{m.locked}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>
+          <sc-if value="{{m.boss}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"></path></svg></sc-if>
+        </a>
+        <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+          <span style="font-size: 11px; color: {{m.tagColor}}; font-weight: 700">{{m.tag}}</span>
+          <span style="font-size: 14px; font-weight: 700">{{m.name}}</span>
+          <span style="font-size: 12px; color: #9AA0AE">{{m.reward}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <nav style="height: 72px; flex-shrink: 0; border-top: 1px solid #262932; background: #121318; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>홈</a>
+    <a href="Sequencer.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>스튜디오</a>
+    <a href="#" style="text-decoration: none; color: #C6F432; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c3 2 9 2 12 0v-5"></path></svg>배우기</a>
+    <a href="#" style="text-decoration: none; color: #9AA0AE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>사운드</a>
+    <a href="#" style="text-decoration: none; color: #9AA0AE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>내 비트</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { lv: 0 }; }
+  renderVals() {
+    const courses = [
+      { name: '초급', sub: '비트의 기초', title: '초급 · 비트의 기초', count: '4 / 6 클리어', pct: 66, note: '보스 미션을 깨면 중급 코스와 "붐뱁 루키" 배지가 열려요',
+        list: [
+          ['첫 킥 찍기', '4박 킥으로 기본 박자 익히기', 'done', 3],
+          ['스네어로 백비트', '2·4박 스네어 넣기', 'done', 3],
+          ['하이햇 8비트', '8분음표 하이햇 리듬', 'done', 2],
+          ['BPM 바꿔 듣기', '같은 패턴을 80 · 140 BPM으로', 'done', 3],
+          ['첫 붐뱁 비트 완성', '킥·스네어·햇을 한 마디에', 'current', 0],
+          ['첫 곡 내보내기', '보스 · 8마디 비트를 MP3로', 'boss', 0]
+        ] },
+      { name: '중급', sub: '그루브와 사운드', title: '중급 · 그루브와 사운드', count: '0 / 6 클리어', pct: 0, note: '초급 보스 미션을 깨면 열려요',
+        list: [
+          ['스윙으로 그루브', '스윙 50→60%의 차이 듣기', 'locked'], ['벨로시티 강약', '하이햇에 셈여림 넣기', 'locked'],
+          ['808 베이스 라인', '음 높이로 베이스 멜로디', 'locked'], ['샘플 찹하기', '보컬을 잘라 패드에 배치', 'locked'],
+          ['이펙트로 공간감', '리버브 · 딜레이 사용', 'locked'], ['트랩 비트 완성', '보스 · 140 BPM 트랩', 'boss-locked']
+        ] },
+      { name: '고급', sub: '프로듀싱과 완성', title: '고급 · 프로듀싱과 완성', count: '0 / 6 클리어', pct: 0, note: '중급 보스 미션을 깨면 열려요',
+        list: [
+          ['사이드체인 믹싱', '킥과 808이 부딪치지 않게', 'locked'], ['곡 구성 짜기', '인트로-벌스-훅-아웃트로', 'locked'],
+          ['필터 빌드업', '오토메이션으로 긴장감 만들기', 'locked'], ['나만의 샘플링', '직접 녹음한 소리로 킷 만들기', 'locked'],
+          ['마스터링 기초', '음압 · 리미터 맞추기', 'locked'], ['3분 완곡 & 공유', '보스 · 완성곡 공유하기', 'boss-locked']
+        ] }
+    ];
+    const lv = this.state.lv, c = courses[lv];
+    const indents = [0, 56, 112, 112, 56, 0];
+    const missions = c.list.map(([name, desc, st, stars], i) => {
+      const done = st === 'done', cur = st === 'current', boss = st.indexOf('boss') === 0;
+      const locked = st === 'locked' || st === 'boss-locked' || (boss && lv === 0);
+      return {
+        name, indent: indents[i], done, current: cur, boss: boss, locked: locked && !boss,
+        tag: (boss ? '보스 미션' : '미션 ' + (i + 1)) + (cur ? ' · 진행 중' : ''),
+        tagColor: cur ? '#C6F432' : (boss ? '#FFC94D' : '#9AA0AE'),
+        reward: done ? '★'.repeat(stars) + '☆'.repeat(3 - stars) + '  ' + desc : desc + (boss ? ' · +300 XP' : ' · +120 XP'),
+        bg: done ? '#C6F432' : (cur ? '#F2F3F5' : (boss ? '#2A2416' : '#1C1E25')),
+        fg: done || cur ? '#0E0F13' : (boss ? '#FFC94D' : '#6B7080'),
+        ring: cur ? '#C6F432' : (boss ? '#FFC94D' : 'transparent'),
+        glow: cur ? '0 0 0 6px rgba(198, 244, 50, 0.18)' : 'none',
+        opacity: locked && !boss ? 0.55 : 1,
+        href: cur ? 'Mission.dc.html' : '#',
+        aria: name + (done ? ' 완료' : cur ? ' 시작' : ' 잠김')
+      };
+    });
+    const tabs = courses.map((x, i) => ({
+      name: x.name, sub: x.sub, pressed: i === lv ? 'true' : 'false',
+      bg: i === lv ? '#C6F432' : 'transparent', fg: i === lv ? '#0E0F13' : '#9AA0AE',
+      pick: () => this.setState({ lv: i })
+    }));
+    return { tabs, course: c, missions };
+  }
+}
+</script>
+</body>
+</html>

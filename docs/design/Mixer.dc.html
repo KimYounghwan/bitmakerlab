@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>믹서와 이펙트</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 14px 16px 0; display: flex; align-items: center; gap: 10px">
+    <a href="Main.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; border-radius: 12px; background: #181A21; color: #F2F3F5; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex-grow: 1; font-size: 17px; font-weight: 700">믹서</h1>
+    <span style="font-size: 12px; color: #9AA0AE; font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif">CPU 18%</span>
+  </div>
+
+  <div style="margin: 16px 16px 0; padding: 12px 8px; border-radius: 16px; background: #181A21; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+    <sc-for list="{{ch}}" as="c" hint-placeholder-count="7">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <span style="font-size: 11px; font-weight: 700; color: {{c.nameColor}}">{{c.name}}</span>
+        <div style="display: flex; gap: 2px">
+          <button aria-label="{{c.name}} 뮤트" style="width: 20px; height: 26px; border-radius: 6px; border: none; padding: 0; font-size: 10px; font-weight: 700; background: {{c.mBg}}; color: {{c.mFg}}">M</button>
+          <button aria-label="{{c.name}} 솔로" style="width: 20px; height: 26px; border-radius: 6px; border: none; padding: 0; font-size: 10px; font-weight: 700; background: #23262F; color: #9AA0AE">S</button>
+        </div>
+        <div style="position: relative; width: 100%; height: 220px; display: flex; justify-content: center; gap: 5px">
+          <div style="width: 4px; height: 100%; border-radius: 2px; background: #23262F; position: relative">
+            <div style="position: absolute; left: -12px; width: 28px; height: 18px; border-radius: 5px; background: #F2F3F5; bottom: {{c.fader}}px; box-shadow: 0 2px 6px rgba(0,0,0,.5)"></div>
+          </div>
+          <div style="width: 5px; height: 100%; border-radius: 2px; background: #23262F; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden">
+            <div style="height: {{c.meter}}px; background: linear-gradient(to top, #C6F432 70%, #FFC94D 88%, #FF6A3D)"></div>
+          </div>
+        </div>
+        <span style="font-size: 10px; color: #9AA0AE; font-family: 'Space Grotesk', sans-serif">{{c.db}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin: 16px 16px 0; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 14px; font-weight: 700">스네어 · 인서트 이펙트</span>
+      <button style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px dashed #3A3D47; background: transparent; color: #C6F432; font-size: 12px">+ 이펙트 추가</button>
+    </div>
+    <sc-for list="{{fx}}" as="f" hint-placeholder-count="4">
+      <div style="height: 54px; padding: 0 14px; border-radius: 14px; background: #181A21; display: flex; align-items: center; gap: 12px">
+        <div style="width: 36px; height: 20px; border-radius: 10px; background: {{f.trackBg}}; position: relative; flex-shrink: 0">
+          <div style="position: absolute; top: 2px; left: {{f.knobLeft}}px; width: 16px; height: 16px; border-radius: 8px; background: {{f.knobBg}}"></div>
+        </div>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between">
+            <span style="font-size: 13px; font-weight: 500">{{f.name}}</span>
+            <span style="font-size: 12px; color: #9AA0AE; font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif">{{f.val}}</span>
+          </div>
+          <div style="height: 4px; border-radius: 2px; background: #23262F">
+            <div style="height: 4px; border-radius: 2px; width: {{f.pct}}%; background: {{f.bar}}"></div>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <nav style="height: 64px; border-top: 1px solid #262932; background: #121318; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Sequencer.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">시퀀서</a>
+    <a href="Pads.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">패드</a>
+    <a href="#" style="text-decoration: none; color: #C6F432; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">믹서</a>
+    <a href="Arrange.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; align-items: center; justify-content: center; font-size: 13px">곡 구성</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const raw = [
+      ['킥', 168, 150, '−1.5', false], ['스네어', 150, 132, '−3.0', false], ['햇', 120, 96, '−6.2', false],
+      ['808', 176, 160, '−0.8', false], ['보컬', 110, 0, '−8.0', true], ['FX', 90, 54, '−12', false], ['마스터', 180, 170, '−0.3', false]
+    ];
+    const ch = raw.map(([name, fader, meter, db, muted], i) => ({
+      name, fader, meter, db: db + 'dB',
+      nameColor: i === 1 ? '#C6F432' : (i === 6 ? '#F2F3F5' : '#9AA0AE'),
+      mBg: muted ? '#FF6A3D' : '#23262F', mFg: muted ? '#0E0F13' : '#9AA0AE'
+    }));
+    const fx = [
+      { name: 'EQ · 저역 컷', val: '120Hz', pct: 30, on: true },
+      { name: '컴프레서', val: '4:1 · −18dB', pct: 62, on: true },
+      { name: '리버브 · 룸', val: '믹스 22%', pct: 22, on: true },
+      { name: '테이프 새츄레이션', val: '꺼짐', pct: 40, on: false }
+    ].map((f) => ({
+      ...f,
+      trackBg: f.on ? '#C6F432' : '#2C2F38', knobBg: f.on ? '#0E0F13' : '#6B7080',
+      knobLeft: f.on ? 18 : 2, bar: f.on ? '#C6F432' : '#3A3D47'
+    }));
+    return { ch, fx };
+  }
+}
+</script>
+</body>
+</html>
