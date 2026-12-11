@@ -1,0 +1,10 @@
+name: Android build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ANDROID_HOME=$ANDROID_HOME"; ls $ANDROID_HOME/ndk || true; ls $ANDROID_HOME/cmake || true; ls $ANDROID_HOME/platforms || true
