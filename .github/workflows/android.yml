@@ -1,10 +1,89 @@
 name: Android build
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "ANDROID_HOME=$ANDROID_HOME"; ls $ANDROID_HOME/ndk || true; ls $ANDROID_HOME/cmake || true; ls $ANDROID_HOME/platforms || true
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK and run unit tests
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug testDebugUnitTest --stacktrace 2>&1 | tee build.log
+
+      - name: Name APK with version
+        id: apk
+        shell: bash
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          NAME="beatlab-v${VERSION}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$NAME"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.apk.outputs.version }}
+          name: BEATLAB v${{ steps.apk.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          files: ${{ steps.apk.outputs.name }}
+          body: |
+            BEATLAB 안드로이드 앱 디버그 빌드 (커밋 ${{ github.sha }}).
+            휴대폰에서 APK를 내려받아 설치하세요. 처음 설치할 때 "출처를 알 수 없는 앱 설치" 허용이 필요할 수 있습니다.
+
+      - name: Store APK on the apk branch
+        shell: bash
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          mkdir -p /tmp/apk && cp "${{ steps.apk.outputs.name }}" /tmp/apk/
+          git checkout --orphan apk
+          git rm -rf . -q
+          cp /tmp/apk/* .
+          git add *.apk
+          git commit -m "APK ${{ steps.apk.outputs.name }} from ${GITHUB_SHA}"
+          git push -f origin apk
+
+      - name: Publish failure log
+        if: failure()
+        shell: bash
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          mkdir -p /tmp/logs
+          [ -f build.log ] && cp build.log /tmp/logs/ || echo "no build log" > /tmp/logs/build.log
+          grep -nE "^e: |error:|What went wrong|FAILED|Could not" -A4 /tmp/logs/build.log | head -600 > /tmp/logs/errors.txt || true
+          tail -200 /tmp/logs/build.log > /tmp/logs/tail.txt
+          git checkout --orphan ci-logs
+          git rm -rf . -q
+          cp /tmp/logs/* .
+          echo "${GITHUB_SHA}" > sha.txt
+          git add .
+          git commit -m "CI log for ${GITHUB_SHA}"
+          git push -f origin ci-logs
