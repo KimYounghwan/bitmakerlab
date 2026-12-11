@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavHostController
 import com.beatlab.app.R
 import com.beatlab.app.learn.LearnViewModel
@@ -186,6 +188,7 @@ private fun Pill(icon: androidx.compose.ui.graphics.vector.ImageVector, text: St
 fun MissionScreen(nav: NavHostController, learn: LearnViewModel, studio: StudioViewModel, id: String) {
     LaunchedEffect(id) { learn.start(id) }
     DisposableEffect(Unit) { onDispose { learn.stopPreview() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { learn.stopPreview() }
     val session by learn.session.collectAsState()
     val conditions by learn.conditions.collectAsState()
     val s = session ?: return

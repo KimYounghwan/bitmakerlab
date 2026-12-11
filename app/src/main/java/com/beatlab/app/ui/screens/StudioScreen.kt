@@ -56,6 +56,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavHostController
 import com.beatlab.app.R
 import com.beatlab.app.learn.LearnViewModel
@@ -96,6 +98,9 @@ fun StudioScreen(nav: NavHostController, studio: StudioViewModel, learn: LearnVi
         studio.ensureProject()
         studio.syncEngine()
     }
+    // Audio stops when the app goes to the background: keep the transport UI in step.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { studio.stop() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { studio.syncEngine() }
     LaunchedEffect(message) {
         message?.let {
             snackbar.showSnackbar(it)

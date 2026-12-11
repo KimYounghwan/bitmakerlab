@@ -15,8 +15,9 @@
 ## 기술 스택
 - Kotlin, Jetpack Compose(Material 3 기반 커스텀 테마), 단일 Activity + Navigation Compose
 - 오디오: C++ (NDK, CMake) + Google **Oboe**, JNI로 Kotlin과 연결
-- 상태: ViewModel + Kotlin Coroutines/Flow, DI는 Hilt
-- 저장: Room(프로젝트·미션 진행), 앱 내부 저장소(샘플 파일), DataStore(설정)
+- 상태: ViewModel + Kotlin Coroutines/Flow. DI는 목표가 Hilt이지만 v0.1은 수동 컨테이너(`AppContainer`)를 쓴다
+- 저장: 목표는 Room/DataStore. v0.1은 앱 내부 저장소의 JSON 파일(`files/projects/*.json`, `files/progress.json`)을 쓴다
+- CI: `.github/workflows/android.yml`이 push마다 APK를 빌드해 GitHub Releases(`beatlab-v<버전>.apk`)에 올리고, 실패하면 로그를 `ci-logs` 브랜치에 올린다
 - minSdk 26, targetSdk 최신 안정 버전. 라이브러리는 최신 안정 버전 사용.
 
 ## 명령어
@@ -34,6 +35,19 @@
 5. 마일스톤(`docs/TECH_SPEC.md` §8) 순서대로 작업하고, 각 마일스톤 끝에 빌드·테스트가 통과해야 다음으로 간다.
 6. 큰 설계 변경이나 새 외부 라이브러리(특히 라이선스가 GPL/LGPL인 것) 추가 전에는 먼저 물어본다.
 7. 기본 사운드킷은 저작권 문제 없는 직접 제작·CC0 샘플만 쓴다. 출처를 `app/src/main/assets/kits/LICENSES.md`에 적는다.
+
+## 현재 코드 구조 (v0.1, 단일 :app 모듈)
+```
+app/src/main/cpp/                 Oboe 엔진: Synth(소리 합성), Renderer(시퀀서·보이스·믹서·이펙트), AudioEngine, jni_bridge
+app/src/main/java/com/beatlab/app/
+  audio/                          NativeEngine(JNI), EngineController, Exporter(WAV·MIDI·스템)
+  data/                           ProjectRepository, MissionRepository, ProgressRepository
+  model/                          Project, Pattern, Track, Mission, LearnerProgress
+  studio/StudioViewModel.kt       시퀀서·패드·믹서·곡 구성·내보내기 상태
+  learn/                          LearnViewModel, MissionEvaluator(순수 로직, 단위 테스트 있음)
+  ui/                             theme, components, screens(홈·스튜디오 4탭·튜토리얼·배우기·미션·클리어)
+app/src/main/assets/missions/missions.json   미션 18개 정의
+```
 
 ## 폴더 구조(목표)
 ```
