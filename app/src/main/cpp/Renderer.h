@@ -10,6 +10,7 @@ namespace beatlab {
 struct PadEvent {
     int sound;
     float velocity;
+    float pitch;  // semitones, added to the bank pitch
 };
 
 // Single-producer / single-consumer lock-free queue (UI thread -> audio thread).

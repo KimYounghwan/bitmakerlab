@@ -16,7 +16,7 @@ public:
     void stop();
 
     SharedState &state() { return state_; }
-    void triggerPad(int sound, float velocity);
+    void triggerPad(int sound, float velocity, float pitch);
     double latencyMs() const { return latencyMs_.load(); }
     int sampleRate() const { return bank_.sampleRate; }
     const SoundBank &bank() const { return bank_; }

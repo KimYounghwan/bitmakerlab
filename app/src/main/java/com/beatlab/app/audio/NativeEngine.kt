@@ -56,7 +56,7 @@ object NativeEngine {
     external fun nativeSetTrackSolo(track: Int, solo: Boolean)
     external fun nativeSetSoundParam(sound: Int, param: Int, value: Float)
     external fun nativeSetMasterParam(param: Int, value: Float)
-    external fun nativeTriggerPad(sound: Int, velocity: Float)
+    external fun nativeTriggerPad(sound: Int, velocity: Float, pitch: Float)
     external fun nativeSetNoteRepeat(sound: Int, stepsPer: Int)
     external fun nativeGetCurrentStep(): Int
     external fun nativeGetCurrentBar(): Int

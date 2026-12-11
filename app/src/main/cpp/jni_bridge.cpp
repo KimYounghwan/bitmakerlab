@@ -82,8 +82,8 @@ JNIEXPORT void JNICALL JNI_FN(nativeSetMasterParam)(JNIEnv *, jobject, jint id, 
         default: break;
     }
 }
-JNIEXPORT void JNICALL JNI_FN(nativeTriggerPad)(JNIEnv *, jobject, jint sound, jfloat velocity) {
-    if (validSound(sound)) engine()->triggerPad(sound, velocity);
+JNIEXPORT void JNICALL JNI_FN(nativeTriggerPad)(JNIEnv *, jobject, jint sound, jfloat velocity, jfloat pitch) {
+    if (validSound(sound)) engine()->triggerPad(sound, velocity, pitch);
 }
 JNIEXPORT void JNICALL JNI_FN(nativeSetNoteRepeat)(JNIEnv *, jobject, jint sound, jint stepsPer) {
     engine()->state().noteRepeatStepsPer.store(std::max(1, static_cast<int>(stepsPer)));

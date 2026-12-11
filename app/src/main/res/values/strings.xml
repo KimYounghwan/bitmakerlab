@@ -1,4 +1,232 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BEATLAB</string>
+
+    <!-- Main navigation -->
+    <string name="nav_home">홈</string>
+    <string name="nav_studio">스튜디오</string>
+    <string name="nav_learn">배우기</string>
+    <string name="nav_sounds">사운드</string>
+    <string name="nav_my_beats">내 비트</string>
+
+    <!-- Studio tabs -->
+    <string name="tab_sequencer">시퀀서</string>
+    <string name="tab_pads">패드</string>
+    <string name="tab_mixer">믹서</string>
+    <string name="tab_arrange">곡 구성</string>
+
+    <!-- Home -->
+    <string name="home_title">오늘은 어떤 비트를\n만들어 볼까요?</string>
+    <string name="home_new_beat">새 비트 만들기</string>
+    <string name="home_new_beat_sub">빈 프로젝트 · 90 BPM · 4/4</string>
+    <string name="home_templates">장르 템플릿으로 시작</string>
+    <string name="home_recent">최근 프로젝트</string>
+    <string name="home_no_projects">아직 만든 비트가 없어요. 새 비트를 만들어 보세요.</string>
+    <string name="home_next_mission">이어서 할 미션</string>
+    <string name="see_all">전체 보기</string>
+    <string name="project_meta">%1$d BPM · %2$s · %3$d:%4$02d</string>
+    <string name="new_project_name">새 비트 %1$d</string>
+    <string name="template_project_name">%1$s 비트 %2$d</string>
+    <string name="my_beats_help">길게 누르면 삭제할 수 있어요.</string>
+    <string name="delete_title">비트 삭제</string>
+    <string name="delete_message">"%1$s"을(를) 삭제할까요? 되돌릴 수 없어요.</string>
+    <string name="delete">삭제</string>
+    <string name="cancel">취소</string>
+    <string name="sounds_help">탭해서 기본 사운드킷의 소리를 들어보세요. 모든 소리는 앱이 직접 합성해요.</string>
+
+    <string-array name="genre_names">
+        <item>힙합</item>
+        <item>트랩</item>
+        <item>로파이</item>
+        <item>하우스</item>
+    </string-array>
+
+    <string-array name="sound_names">
+        <item>킥</item>
+        <item>스네어</item>
+        <item>하이햇</item>
+        <item>오픈햇</item>
+        <item>클랩</item>
+        <item>림샷</item>
+        <item>808 C</item>
+        <item>808 D#</item>
+        <item>탐 로우</item>
+        <item>탐 하이</item>
+        <item>셰이커</item>
+        <item>크래시</item>
+        <item>보컬 찹 1</item>
+        <item>보컬 찹 2</item>
+        <item>FX 라이저</item>
+        <item>스크래치</item>
+    </string-array>
+
+    <string-array name="pattern_letters">
+        <item>A</item>
+        <item>B</item>
+        <item>C</item>
+    </string-array>
+    <string-array name="pattern_names">
+        <item>A 인트로</item>
+        <item>B 벌스</item>
+        <item>C 훅</item>
+    </string-array>
+
+    <!-- Sequencer -->
+    <string name="seq_title">스텝 시퀀서</string>
+    <string name="seq_subtitle">패턴 %1$s · %2$s</string>
+    <string name="seq_gesture_hint">탭: 켜기 · 길게: 세기</string>
+    <string name="track_settings">%1$s 설정</string>
+    <string name="knob_volume">볼륨</string>
+    <string name="knob_pitch">피치</string>
+    <string name="knob_swing">스윙</string>
+    <string name="knob_decay">디케이</string>
+    <string name="pick_sound">소리 고르기</string>
+    <string name="done">완료</string>
+
+    <!-- Pads -->
+    <string name="pads_title">드럼 패드</string>
+    <string name="pads_kit">기본 합성 킷</string>
+    <string name="bank_format">뱅크 %1$s</string>
+    <string name="note_repeat">노트 반복</string>
+    <string name="quantize">퀀타이즈</string>
+    <string name="sixteen_levels">16 레벨</string>
+    <string name="sixteen_levels_hint">16 레벨: 모든 패드가 %1$s 소리를 음 높이별로 연주해요</string>
+    <string name="level_format">%1$+d</string>
+    <string name="sample_edit">%1$s · 샘플 편집</string>
+    <string name="reverse">리버스</string>
+    <string name="trim_start">시작</string>
+    <string name="trim_end">끝</string>
+    <string name="gain">게인</string>
+    <string name="db_format">%1$.1fdB</string>
+    <string name="record_no_track">이 소리는 시퀀서 트랙에 없어서 녹음되지 않아요. 트랙 이름을 길게 눌러 소리를 바꿔 보세요.</string>
+
+    <!-- Mixer -->
+    <string name="mixer_title">믹서</string>
+    <string name="mixer_subtitle">트랙 이름을 누르면 이펙트를 고를 수 있어요</string>
+    <string name="master">마스터</string>
+    <string name="fx_title">%1$s · 인서트 이펙트</string>
+    <string name="fx_lowcut">EQ · 저역 컷</string>
+    <string name="fx_frequency">주파수</string>
+    <string name="fx_reverb">리버브 · 룸</string>
+    <string name="fx_send">보내기 양</string>
+    <string name="fx_mix_format">믹스 %1$d%%</string>
+    <string name="fx_saturation">테이프 새츄레이션</string>
+    <string name="fx_amount">양</string>
+    <string name="fx_compressor">컴프레서</string>
+    <string name="compressor_desc">4:1 · 마스터</string>
+    <string name="pan">팬</string>
+    <string name="off">꺼짐</string>
+
+    <!-- Arrange / export -->
+    <string name="arrange_title">곡 구성</string>
+    <string name="arrange_subtitle">%1$d마디 · %2$d:%3$02d</string>
+    <string name="arrange_help">패턴을 고른 뒤 마디 칸을 탭해 채우세요. 같은 패턴을 다시 탭하면 지워져요.</string>
+    <string name="timeline">타임라인</string>
+    <string name="song_play">곡 재생</string>
+    <string name="clear_song">타임라인 비우기</string>
+    <string name="export_title">내보내기</string>
+    <string name="export_song">곡 구성 %1$d마디를 내보내요</string>
+    <string name="export_loop">곡 구성이 비어 있어서 패턴 A를 4마디 내보내요</string>
+    <string name="stems">트랙별 스템 분리</string>
+    <string name="stems_desc">킥·스네어·808 등 개별 파일 (ZIP)</string>
+    <string name="exporting">만드는 중…</string>
+    <string name="save_device">기기에 저장</string>
+    <string name="share">공유하기</string>
+    <string name="share_title">비트 공유하기</string>
+    <string name="export_saved">저장했어요: %1$s</string>
+    <string name="export_saved_app">앱 안에 저장했어요</string>
+    <string name="export_failed">내보내기에 실패했어요. 다시 시도해 주세요.</string>
+
+    <!-- Tutorial -->
+    <string name="tut_counter">사용법 %1$d / %2$d</string>
+    <string name="skip">건너뛰기</string>
+    <string name="prev">이전</string>
+    <string name="next">다음</string>
+    <string name="tut_start_mission">첫 미션 시작</string>
+    <string name="tut1_title">재생 버튼으로 패턴을 들어보세요</string>
+    <string name="tut1_body">▶를 누르면 지금 찍힌 비트가 반복 재생돼요. 오른쪽 숫자는 BPM(빠르기)이에요. +/−로 바꿀 수 있어요.</string>
+    <string name="tut2_title">칸을 탭하면 소리가 켜져요</string>
+    <string name="tut2_body">한 줄이 악기 하나, 한 칸이 16분음표 하나예요. 탭하면 켜지고 다시 탭하면 꺼져요. 길게 누르면 세기(벨로시티)를 바꿀 수 있어요.</string>
+    <string name="tut3_title">악기 이름을 눌러 소리를 다듬어요</string>
+    <string name="tut3_body">킥, 스네어 같은 악기 이름을 누르면 아래에 볼륨·피치·스윙·디케이 조절이 나와요. 다른 소리로 바꾸려면 이름을 길게 누르세요.</string>
+    <string name="tut4_title">아래 탭으로 작업 화면을 옮겨요</string>
+    <string name="tut4_body">패드에서 손으로 연주해 녹음하고, 믹서에서 음량과 이펙트를 맞추고, 곡 구성에서 패턴을 이어 한 곡으로 만들어요.</string>
+
+    <!-- Learn -->
+    <string name="streak_format">%1$d일 연속</string>
+    <string name="xp_format">%1$,d XP</string>
+    <string name="course_title">%1$s · %2$s</string>
+    <string name="course_count">%1$d / %2$d 클리어</string>
+    <string name="course_note_open">보스 미션을 깨면 \"%1$s\" 배지와 다음 코스가 열려요</string>
+    <string name="course_note_locked">%1$s 보스 미션을 깨면 열려요</string>
+    <string name="boss_mission">보스 미션</string>
+    <string name="mission_n">미션 %1$d</string>
+    <string name="in_progress_format">%1$s · 진행 중</string>
+    <string name="mission_reward">%1$s · +%2$d XP</string>
+    <string-array name="course_names">
+        <item>초급</item>
+        <item>중급</item>
+        <item>고급</item>
+    </string-array>
+    <string-array name="course_subtitles">
+        <item>비트의 기초</item>
+        <item>그루브와 사운드</item>
+        <item>프로듀싱과 완성</item>
+    </string-array>
+
+    <!-- Mission -->
+    <string name="mission_tag">%1$s · %2$s</string>
+    <string name="track_target">%1$s: %2$s번 칸</string>
+    <string name="listen_at">%1$d BPM으로 들어보기</string>
+    <string name="listen_both">두 빠르기로 모두 들어보세요</string>
+    <string name="legend_target">채울 칸</string>
+    <string name="legend_wrong">잘못 찍은 칸</string>
+    <string name="cells_left">%1$d칸 남았어요</string>
+    <string name="remove_wrong">잘못 찍은 칸 %1$d개를 지워주세요</string>
+    <string name="conditions_left">조건 %1$d개 남았어요</string>
+    <string name="mission_ready">완벽해요! 미션 완료를 눌러주세요.</string>
+    <string name="mission_complete">미션 완료</string>
+    <string name="open_studio">스튜디오에서 하기</string>
+    <string name="studio_mission_help">스튜디오에서 조건을 채운 뒤 이 화면으로 돌아오면 미션을 완료할 수 있어요.</string>
+
+    <!-- Clear -->
+    <string name="cleared_tag">%1$s 클리어</string>
+    <string name="cleared_title">%1$s 완료!</string>
+    <string name="stars_got">별 %1$d개 획득</string>
+    <string name="accuracy">정확도</string>
+    <string name="time_taken">걸린 시간</string>
+    <string name="course_progress">%1$s 코스 진행도</string>
+    <string name="badge_earned">\"%1$s\" 배지를 얻었어요! 다음 코스가 열렸어요.</string>
+    <string name="next_mission">다음 미션: %1$s</string>
+    <string name="next_boss">다음은 보스 미션: %1$s</string>
+    <string name="next_boss_reward">깨면 \"%1$s\" 배지 + 다음 코스가 열려요</string>
+    <string name="next_mission_button">다음 미션</string>
+    <string name="save_as_beat">내 비트로 저장하고 이어서 만들기</string>
+    <string name="mission_project_name">미션 · %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">뒤로</string>
+    <string name="cd_tutorial">배우기</string>
+    <string name="cd_play">재생</string>
+    <string name="cd_stop">정지</string>
+    <string name="cd_record">녹음</string>
+    <string name="cd_bpm_down">BPM 낮추기</string>
+    <string name="cd_bpm_up">BPM 높이기</string>
+    <string name="cd_metronome">메트로놈</string>
+    <string name="cd_undo">되돌리기</string>
+    <string name="cd_redo">다시 하기</string>
+    <string name="cd_pattern">패턴 %1$s</string>
+    <string name="cd_step">%1$s %2$d번 칸</string>
+    <string name="cd_change_sound">소리 바꾸기</string>
+    <string name="cd_mute">%1$s 뮤트</string>
+    <string name="cd_solo">%1$s 솔로</string>
+    <string name="cd_fader">%1$s 볼륨</string>
+    <string name="cd_eraser">지우개</string>
+    <string name="cd_bar">%1$d마디</string>
+    <string name="cd_mission_done">%1$s 완료됨</string>
+    <string name="cd_mission_start">%1$s 시작</string>
+    <string name="cd_mission_locked">%1$s 잠김</string>
+    <string name="cd_exit_mission">미션 나가기</string>
+    <string name="cd_hint">힌트</string>
+    <string name="cd_preview">미리 듣기</string>
 </resources>

@@ -155,7 +155,7 @@ void Renderer::processBlock(float *out, int frames) {
             int bus = kPadBus;
             for (int t = 0; t < kTracks; ++t)
                 if (state_.tracks[t].sound.load(std::memory_order_relaxed) == e.sound) { bus = t; break; }
-            trigger(e.sound, bus, e.velocity, state_.bankPitch.load(std::memory_order_relaxed), 1.f);
+            trigger(e.sound, bus, e.velocity, state_.bankPitch.load(std::memory_order_relaxed) + e.pitch, 1.f);
         }
     }
 

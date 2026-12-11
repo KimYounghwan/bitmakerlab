@@ -52,8 +52,8 @@ void AudioEngine::stop() {
     }
 }
 
-void AudioEngine::triggerPad(int sound, float velocity) {
-    if (renderer_) renderer_->pushPad(PadEvent{sound, velocity});
+void AudioEngine::triggerPad(int sound, float velocity, float pitch) {
+    if (renderer_) renderer_->pushPad(PadEvent{sound, velocity, pitch});
 }
 
 oboe::DataCallbackResult AudioEngine::onAudioReady(oboe::AudioStream *stream, void *audioData, int32_t numFrames) {
