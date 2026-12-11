@@ -59,6 +59,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavHostController
+import com.beatlab.app.learn.GuideKind
+import com.beatlab.app.learn.GuideTarget
+import com.beatlab.app.learn.Guides
+import kotlinx.coroutines.delay
+import androidx.compose.ui.geometry.Offset
 import com.beatlab.app.R
 import com.beatlab.app.learn.LearnViewModel
 import com.beatlab.app.model.Project
@@ -76,23 +81,44 @@ import com.beatlab.app.ui.theme.BL
 import com.beatlab.app.ui.theme.NumberFont
 import kotlin.math.roundToInt
 
-/** Bounds of tutorial targets, filled in by onGloballyPositioned. */
-class TutorialTargets {
-    var transport by mutableStateOf(Rect.Zero)
-    var grid by mutableStateOf(Rect.Zero)
-    var labels by mutableStateOf(Rect.Zero)
-    var tabs by mutableStateOf(Rect.Zero)
-}
-
 @Composable
-fun StudioScreen(nav: NavHostController, studio: StudioViewModel, learn: LearnViewModel, initialTab: Int) {
+fun StudioScreen(nav: NavHostController, studio: StudioViewModel, learn: LearnViewModel, initialTab: Int, guideArg: String? = null) {
     var tab by rememberSaveable { mutableIntStateOf(initialTab) }
     val state by studio.state.collectAsState()
     val progress by learn.progress.collectAsState()
     val message by studio.messages.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val targets = remember { TutorialTargets() }
-    var tutorialOpen by rememberSaveable { mutableStateOf(!progress.tutorialDone) }
+    var tutorialOpen by rememberSaveable { mutableStateOf(!progress.tutorialDone && guideArg.isNullOrEmpty()) }
+    var offersDismissed by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var contentOrigin by remember { mutableStateOf(Offset.Zero) }
+
+    // A guide requested from the learn screen.
+    LaunchedEffect(guideArg) {
+        GuideKind.fromId(guideArg)?.let { kind ->
+            tab = kind.tab
+            studio.startGuide(kind)
+        }
+    }
+    val guide = state.guide
+    val guideSteps = guide?.let { Guides.steps(it) }
+    val guideStep = guideSteps?.getOrNull(state.guideStep)
+    LaunchedEffect(guide, state.guideStep) {
+        if (guide != null && guideStep != null) {
+            if (tab != guide.tab && guideStep.target != GuideTarget.TABS) tab = guide.tab
+            delay(150)
+            targets.bringIntoView(guideStep.target)
+        }
+    }
+    val startGuide: (GuideKind) -> Unit = { kind ->
+        tutorialOpen = false
+        tab = kind.tab
+        studio.startGuide(kind)
+    }
+    val offer: (GuideKind) -> Boolean = { kind ->
+        guide == null && !tutorialOpen && kind.id !in progress.guides && kind.id !in offersDismissed
+    }
+    val dismissOffer: (GuideKind) -> Unit = { kind -> offersDismissed = offersDismissed + kind.id }
 
     LaunchedEffect(Unit) {
         studio.ensureProject()
@@ -111,17 +137,35 @@ fun StudioScreen(nav: NavHostController, studio: StudioViewModel, learn: LearnVi
     val project = state.project
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).onGloballyPositioned { contentOrigin = it.boundsInRoot().topLeft }) {
                 if (project != null) {
+                    val guideUi = GuideUi(startGuide, offer, dismissOffer)
                     when (tab) {
-                        0 -> SequencerTab(nav, studio, state, project, targets)
-                        1 -> PadsTab(nav, studio, state, project)
+                        0 -> SequencerTab(nav, studio, state, project, targets, guideUi)
+                        1 -> PadsTab(nav, studio, state, project, targets, guideUi)
                         2 -> MixerTab(nav, studio, state, project)
                         else -> ArrangeTab(nav, studio, state, project)
                     }
                 }
+                if (guide != null && guideStep != null && tab == guide.tab && guideStep.target != GuideTarget.TABS) {
+                    GuideHighlight(targets.rects[guideStep.target] ?: Rect.Zero, contentOrigin)
+                }
             }
-            Box(Modifier.onGloballyPositioned { targets.tabs = it.boundsInRoot() }) {
+            if (guide != null && guideSteps != null && guideStep != null) {
+                val done = studio.guideContext()?.let { guideStep.done(it) } ?: false
+                GuidePanel(
+                    kind = guide, index = state.guideStep, steps = guideSteps, taskDone = done,
+                    onPrev = { studio.guidePrev() },
+                    onNext = {
+                        val wasLast = state.guideStep == guideSteps.lastIndex
+                        studio.guideNext()
+                        // After the sequencer guide, go straight on to the pads guide if it is new.
+                        if (wasLast && guide == GuideKind.SEQUENCER && GuideKind.PADS.id !in progress.guides) startGuide(GuideKind.PADS)
+                    },
+                    onClose = { studio.closeGuide() },
+                )
+            }
+            Box(Modifier.guideTarget(targets, GuideTarget.TABS)) {
                 StudioTabs(tab) { tab = it }
             }
         }
@@ -132,12 +176,23 @@ fun StudioScreen(nav: NavHostController, studio: StudioViewModel, learn: LearnVi
                 onSkip = { learn.setTutorialDone(); tutorialOpen = false },
                 onFinish = {
                     learn.setTutorialDone()
-                    tutorialOpen = false
-                    nav.goMain(2)
+                    startGuide(GuideKind.SEQUENCER)
                 },
             )
         }
     }
+}
+
+/** Callbacks the studio tabs use to start or offer a guide. */
+class GuideUi(
+    val start: (GuideKind) -> Unit,
+    val shouldOffer: (GuideKind) -> Boolean,
+    val dismiss: (GuideKind) -> Unit,
+)
+
+@Composable
+fun GuideButton(onClick: () -> Unit) {
+    IconSquareButton(AppIcons.Bulb, stringResource(R.string.guide_button), tint = BL.Lime, onClick = onClick)
 }
 
 /** Header shared by the studio tabs. */
@@ -173,7 +228,7 @@ fun rememberPlayhead(studio: StudioViewModel, playing: Boolean): Int {
 }
 
 @Composable
-fun TransportCard(studio: StudioViewModel, state: StudioState, project: Project, modifier: Modifier = Modifier) {
+fun TransportCard(studio: StudioViewModel, state: StudioState, project: Project, modifier: Modifier = Modifier, targets: TutorialTargets? = null) {
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(BL.Surface).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -181,7 +236,8 @@ fun TransportCard(studio: StudioViewModel, state: StudioState, project: Project,
     ) {
         val playLabel = stringResource(if (state.playing) R.string.cd_stop else R.string.cd_play)
         Box(
-            Modifier.size(52.dp).clip(CircleShape).background(BL.Lime)
+            Modifier.then(if (targets != null) Modifier.guideTarget(targets, GuideTarget.PLAY) else Modifier)
+                .size(52.dp).clip(CircleShape).background(BL.Lime)
                 .clickable(role = Role.Button, onClickLabel = playLabel) { studio.togglePlay() }
                 .semantics { contentDescription = playLabel },
             contentAlignment = Alignment.Center,
@@ -235,7 +291,7 @@ fun cellColor(velocity: Int, step: Int): Color = when {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioState, project: Project, targets: TutorialTargets) {
+fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioState, project: Project, targets: TutorialTargets, guideUi: GuideUi) {
     val names = stringArrayResource(R.array.sound_names)
     val patternNames = stringArrayResource(R.array.pattern_letters)
     val playhead = rememberPlayhead(studio, state.playing)
@@ -251,12 +307,17 @@ fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioS
             nav, project.name,
             stringResource(R.string.seq_subtitle, patternNames[state.editPattern], project.key),
         ) {
+            GuideButton { guideUi.start(GuideKind.SEQUENCER) }
             IconSquareButton(AppIcons.Undo, stringResource(R.string.cd_undo), enabled = state.canUndo) { studio.undo() }
             IconSquareButton(AppIcons.Redo, stringResource(R.string.cd_redo), enabled = state.canRedo) { studio.redo() }
         }
+        if (guideUi.shouldOffer(GuideKind.SEQUENCER)) {
+            GuideOffer(stringResource(R.string.guide_offer_seq), { guideUi.start(GuideKind.SEQUENCER) }, { guideUi.dismiss(GuideKind.SEQUENCER) })
+        }
         TransportCard(
             studio, state, project,
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).onGloballyPositioned { targets.transport = it.boundsInRoot() },
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).guideTarget(targets, GuideTarget.TRANSPORT),
+            targets,
         )
 
         Row(
@@ -275,7 +336,7 @@ fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioS
                 ) { Text(patternNames[i], fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (sel) BL.OnLime else BL.Muted) }
             }
             Box(Modifier.width(6.dp))
-            Row(Modifier.clip(RoundedCornerShape(10.dp)).background(BL.Surface).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.guideTarget(targets, GuideTarget.PAGES).clip(RoundedCornerShape(10.dp)).background(BL.Surface).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("1–8", "9–16").forEachIndexed { i, label ->
                     val sel = i == state.page
                     Box(
@@ -289,18 +350,31 @@ fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioS
 
         // Step grid
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.padding(start = 66.dp)) {
-                for (i in 0 until 8) {
-                    val idx = state.page * 8 + i
-                    Text(
-                        "${idx + 1}", fontSize = 10.sp, fontFamily = NumberFont,
-                        color = if (idx == playhead) BL.Text else BL.Disabled,
-                        modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    )
+            // Beat ruler: 4 steps = 1 beat, so each page shows two beats.
+            Column(Modifier.padding(start = 66.dp).guideTarget(targets, GuideTarget.BEAT_HEADER), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (b in 0 until 2) {
+                        val beat = state.page * 2 + b + 1
+                        Text(
+                            stringResource(R.string.beat_label, beat), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                            color = BL.Muted, modifier = Modifier.weight(1f).clip(RoundedCornerShape(4.dp)).background(BL.Surface).padding(horizontal = 6.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+                Row {
+                    for (i in 0 until 8) {
+                        val idx = state.page * 8 + i
+                        Text(
+                            "${idx + 1}", fontSize = 10.sp, fontFamily = NumberFont,
+                            fontWeight = if (idx % 4 == 0) FontWeight.Bold else FontWeight.Normal,
+                            color = when { idx == playhead -> BL.Lime; idx % 4 == 0 -> BL.Text; else -> BL.Disabled },
+                            modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                    }
                 }
             }
-            Row(Modifier.onGloballyPositioned { targets.grid = it.boundsInRoot() }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.onGloballyPositioned { targets.labels = it.boundsInRoot() }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.guideTarget(targets, GuideTarget.GRID), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.guideTarget(targets, GuideTarget.LABELS), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     project.tracks.forEachIndexed { t, track ->
                         val sel = t == state.selectedTrack
                         Row(
@@ -347,7 +421,7 @@ fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioS
         // Track settings
         val t = state.selectedTrack
         val track = project.tracks[t]
-        Card(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
+        Card(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp).guideTarget(targets, GuideTarget.SETTINGS).fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.track_settings, names[track.sound]), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = BL.Text, modifier = Modifier.weight(1f))

@@ -44,6 +44,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.beatlab.app.learn.GuideKind
+import com.beatlab.app.learn.GuideTarget
 import com.beatlab.app.R
 import com.beatlab.app.model.Project
 import com.beatlab.app.studio.StudioState
@@ -56,19 +58,24 @@ import com.beatlab.app.ui.theme.BL
 import kotlin.math.roundToInt
 
 @Composable
-fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState, project: Project) {
+fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState, project: Project, targets: TutorialTargets, guideUi: GuideUi) {
     val names = stringArrayResource(R.array.sound_names)
     val sel = state.selectedPad
     val edit = project.sounds[sel]
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        StudioHeader(nav, stringResource(R.string.pads_title), stringResource(R.string.pads_kit))
-        TransportCard(studio, state, project, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
+        StudioHeader(nav, stringResource(R.string.pads_title), stringResource(R.string.pads_kit)) {
+            GuideButton { guideUi.start(GuideKind.PADS) }
+        }
+        if (guideUi.shouldOffer(GuideKind.PADS)) {
+            GuideOffer(stringResource(R.string.guide_offer_pads), { guideUi.start(GuideKind.PADS) }, { guideUi.dismiss(GuideKind.PADS) })
+        }
+        TransportCard(studio, state, project, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).guideTarget(targets, GuideTarget.TRANSPORT), targets)
 
         Segmented(
             items = listOf("A", "B", "C", "D").map { stringResource(R.string.bank_format, it) },
             selected = state.bank,
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).guideTarget(targets, GuideTarget.BANKS).fillMaxWidth(),
         ) { studio.selectBank(it) }
 
         if (state.sixteenLevels) {
@@ -78,7 +85,7 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
             )
         }
 
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).guideTarget(targets, GuideTarget.PADS), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (row in 0 until 4) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (col in 0 until 4) {
@@ -101,13 +108,13 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
             }
         }
 
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).guideTarget(targets, GuideTarget.TOGGLES).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ToggleChip(stringResource(R.string.note_repeat), state.noteRepeat, Modifier.weight(1f)) { studio.toggleNoteRepeat() }
             ToggleChip(stringResource(R.string.quantize), state.quantize, Modifier.weight(1f)) { studio.toggleQuantize() }
             ToggleChip(stringResource(R.string.sixteen_levels), state.sixteenLevels, Modifier.weight(1f)) { studio.toggleSixteenLevels() }
         }
 
-        Card(Modifier.fillMaxWidth().padding(16.dp)) {
+        Card(Modifier.padding(16.dp).guideTarget(targets, GuideTarget.SAMPLE).fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.sample_edit, names[sel]), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = BL.Text, modifier = Modifier.weight(1f))

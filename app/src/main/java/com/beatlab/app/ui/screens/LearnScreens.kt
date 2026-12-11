@@ -80,6 +80,18 @@ fun LearnScreen(nav: NavHostController, learn: LearnViewModel) {
                 Box(Modifier.width(8.dp))
                 Pill(AppIcons.Star, stringResource(R.string.xp_format, progress.xp), BL.Gold)
             }
+            // Hands-on tool guides, for people who have never used a sequencer or pads.
+            Text(stringResource(R.string.tools_title), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = BL.Muted)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ToolGuideCard(
+                    stringResource(R.string.tool_seq_title), stringResource(R.string.tool_seq_desc),
+                    "seq" in progress.guides, Modifier.weight(1f),
+                ) { nav.navigate(Routes.studio(0, "seq")) }
+                ToolGuideCard(
+                    stringResource(R.string.tool_pads_title), stringResource(R.string.tool_pads_desc),
+                    "pads" in progress.guides, Modifier.weight(1f),
+                ) { nav.navigate(Routes.studio(1, "pads")) }
+            }
             Row(Modifier.clip(RoundedCornerShape(14.dp)).background(BL.Surface).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (c in 0 until 3) {
                     val sel = c == course
@@ -166,6 +178,26 @@ fun LearnScreen(nav: NavHostController, learn: LearnViewModel) {
             }
         }
         MainBottomNav(nav, 2)
+    }
+}
+
+@Composable
+private fun ToolGuideCard(title: String, desc: String, done: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.clip(RoundedCornerShape(16.dp)).background(BL.Surface)
+            .border(1.dp, if (done) BL.Outline else BL.Lime.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (done) AppIcons.Check else AppIcons.Bulb, contentDescription = null, tint = BL.Lime, modifier = Modifier.size(18.dp))
+            Text(
+                stringResource(if (done) R.string.tool_done else R.string.tool_new), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                color = if (done) BL.Muted else BL.Lime, modifier = Modifier.padding(start = 6.dp),
+            )
+        }
+        Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = BL.Text)
+        Text(desc, fontSize = 12.sp, lineHeight = 17.sp, color = BL.Muted)
     }
 }
 

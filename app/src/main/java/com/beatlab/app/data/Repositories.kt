@@ -82,6 +82,11 @@ class ProgressRepository(context: Context) {
 
     fun setTutorialDone() = persist(_progress.value.copy(tutorialDone = true))
 
+    fun setGuideDone(id: String) {
+        val p = _progress.value
+        if (id !in p.guides) persist(p.copy(guides = p.guides + id))
+    }
+
     fun recordAction(action: String) {
         val p = _progress.value
         if (action !in p.actions) persist(p.copy(actions = p.actions + action))

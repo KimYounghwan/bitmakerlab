@@ -131,6 +131,31 @@ fun HomeScreen(nav: NavHostController, studio: StudioViewModel, learn: LearnView
                 Icon(AppIcons.Plus, contentDescription = null, tint = BL.OnLime, modifier = Modifier.size(28.dp))
             }
 
+            if ("seq" !in progress.guides || "pads" !in progress.guides) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(BL.Lime.copy(alpha = 0.10f))
+                        .border(1.dp, BL.Lime.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                        .clickable(role = Role.Button) {
+                            if ("seq" !in progress.guides) nav.navigate(Routes.studio(0, "seq")) else nav.navigate(Routes.studio(1, "pads"))
+                        }
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(AppIcons.Bulb, contentDescription = null, tint = BL.Lime, modifier = Modifier.size(24.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.home_guide_title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = BL.Text)
+                        Text(
+                            stringResource(if ("seq" !in progress.guides) R.string.home_guide_seq else R.string.home_guide_pads),
+                            fontSize = 12.sp, color = BL.Muted,
+                        )
+                    }
+                }
+            }
+
             learn.nextMission()?.let { m ->
                 Row(
                     Modifier

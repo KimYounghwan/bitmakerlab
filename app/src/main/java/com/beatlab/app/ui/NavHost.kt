@@ -22,14 +22,14 @@ import com.beatlab.app.ui.screens.StudioScreen
 
 object Routes {
     const val HOME = "home"
-    const val STUDIO = "studio?tab={tab}"
+    const val STUDIO = "studio?tab={tab}&guide={guide}"
     const val LEARN = "learn"
     const val SOUNDS = "sounds"
     const val MY_BEATS = "mybeats"
     const val MISSION = "mission/{id}"
     const val CLEAR = "clear"
 
-    fun studio(tab: Int = 0) = "studio?tab=$tab"
+    fun studio(tab: Int = 0, guide: String = "") = "studio?tab=$tab&guide=$guide"
     fun mission(id: String) = "mission/$id"
 }
 
@@ -60,8 +60,13 @@ fun BeatlabNavHost() {
         composable(Routes.HOME) { HomeScreen(nav, studio, learn) }
         composable(
             Routes.STUDIO,
-            arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 }),
-        ) { entry -> StudioScreen(nav, studio, learn, entry.arguments?.getInt("tab") ?: 0) }
+            arguments = listOf(
+                navArgument("tab") { type = NavType.IntType; defaultValue = 0 },
+                navArgument("guide") { type = NavType.StringType; defaultValue = "" },
+            ),
+        ) { entry ->
+            StudioScreen(nav, studio, learn, entry.arguments?.getInt("tab") ?: 0, entry.arguments?.getString("guide"))
+        }
         composable(Routes.LEARN) { LearnScreen(nav, learn) }
         composable(Routes.SOUNDS) { SoundsScreen(nav, studio) }
         composable(Routes.MY_BEATS) { MyBeatsScreen(nav, studio) }

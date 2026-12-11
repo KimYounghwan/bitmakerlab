@@ -57,4 +57,6 @@ data class LearnerProgress(
     /** studio actions the learner has done at least once, e.g. "export", "trim" */
     val actions: Set<String> = emptySet(),
     val badges: List<String> = emptyList(),
+    /** hands-on studio guides finished, e.g. "seq", "pads" */
+    val guides: Set<String> = emptySet(),
 )

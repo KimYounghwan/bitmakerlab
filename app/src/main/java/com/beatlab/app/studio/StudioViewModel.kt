@@ -8,6 +8,9 @@ import com.beatlab.app.BeatlabApplication
 import com.beatlab.app.R
 import com.beatlab.app.audio.ExportFormat
 import com.beatlab.app.audio.Exporter
+import com.beatlab.app.learn.GuideContext
+import com.beatlab.app.learn.GuideKind
+import com.beatlab.app.learn.Guides
 import com.beatlab.app.model.Genre
 import com.beatlab.app.model.PATTERN_COUNT
 import com.beatlab.app.model.Pattern
@@ -48,6 +51,12 @@ data class StudioState(
     val canRedo: Boolean = false,
     /** Selected pattern in the arrange palette (-1 = eraser). */
     val arrangeBrush: Int = 0,
+    /** Hands-on guide currently open, if any. */
+    val guide: GuideKind? = null,
+    val guideStep: Int = 0,
+    /** Actions and pad hits since the guide started (guide tasks check these). */
+    val session: Set<String> = emptySet(),
+    val padsHit: Set<Int> = emptySet(),
 )
 
 class StudioViewModel(app: Application) : AndroidViewModel(app) {
@@ -191,6 +200,49 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
         scheduleSave()
     }
 
+    // ---- hands-on guides ---------------------------------------------------------------
+
+    fun startGuide(kind: GuideKind) {
+        val s = _state.value
+        val p = s.project
+        // The sequencer guide needs an empty pattern so its tasks start from scratch.
+        if (kind == GuideKind.SEQUENCER && (p == null || !p.patterns[s.editPattern].isEmpty())) {
+            setProject(Project(id = UUID.randomUUID().toString(), name = getApplication<Application>().getString(R.string.guide_project_name)))
+            save()
+        } else if (p == null) {
+            newProject(null)
+        }
+        _state.update { it.copy(guide = kind, guideStep = 0, session = emptySet(), padsHit = emptySet()) }
+    }
+
+    fun guideNext() {
+        val s = _state.value
+        val kind = s.guide ?: return
+        if (s.guideStep >= Guides.steps(kind).lastIndex) finishGuide() else _state.update { it.copy(guideStep = it.guideStep + 1) }
+    }
+
+    fun guidePrev() = _state.update { it.copy(guideStep = (it.guideStep - 1).coerceAtLeast(0)) }
+
+    fun closeGuide() = _state.update { it.copy(guide = null) }
+
+    fun finishGuide() {
+        val kind = _state.value.guide ?: return
+        progress.setGuideDone(kind.id)
+        _state.update { it.copy(guide = null) }
+    }
+
+    fun guideContext(): GuideContext? {
+        val s = _state.value
+        val p = s.project ?: return null
+        return GuideContext(p, s.editPattern, s.playing, s.recording, s.metronome, s.bank, s.noteRepeat, s.sixteenLevels, s.session, s.padsHit)
+    }
+
+    /** Records an action for missions (persistent) and for the open guide (this session). */
+    private fun mark(action: String) {
+        progress.recordAction(action)
+        _state.update { if (action in it.session) it else it.copy(session = it.session + action) }
+    }
+
     // ---- transport -------------------------------------------------------------------
 
     fun togglePlay() {
@@ -221,6 +273,7 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
         val v = bpm.coerceIn(40f, 200f).roundToInt().toFloat()
         edit("bpm") { it.copy(bpm = v) }
         engine.setBpm(v)
+        mark("bpm")
     }
 
     fun setSwing(swing: Float) {
@@ -263,7 +316,7 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
             else -> 110
         }
         setStep(pi, track, step, v)
-        progress.recordAction("velocity")
+        mark("velocity")
     }
 
     private fun setStep(pattern: Int, track: Int, step: Int, velocity: Int) {
@@ -326,9 +379,10 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
 
     fun padDown(sound: Int, velocity: Float) {
         val s = _state.value
-        _state.update { it.copy(selectedPad = sound) }
+        _state.update { it.copy(selectedPad = sound, padsHit = it.padsHit + sound) }
         if (s.noteRepeat) {
             engine.setNoteRepeat(sound, 1)
+            mark("note_repeat_hit")
         } else {
             engine.pad(sound, velocity, 0f)
         }
@@ -350,6 +404,7 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
         val pos = engine.heardPosition(p.bpm)
         val step = if (s.quantize) pos.roundToInt() % STEP_COUNT else pos.toInt() % STEP_COUNT
         setStep(s.editPattern, track, step, (velocity * 127).roundToInt().coerceIn(1, 127))
+        mark("pad_record")
     }
 
     fun toggleNoteRepeat() {
@@ -365,6 +420,7 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
     fun levelDown(level: Int) {
         val s = _state.value
         engine.pad(s.selectedPad, 0.9f, (level - 8).toFloat())
+        mark("level_hit")
     }
 
     fun updateSound(sound: Int, action: String, change: (SoundEdit) -> SoundEdit) {
@@ -374,7 +430,7 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
         engine.setSoundParam(sound, com.beatlab.app.audio.NativeEngine.SoundParam.TRIM_END, e.trimEnd)
         engine.setSoundParam(sound, com.beatlab.app.audio.NativeEngine.SoundParam.GAIN_DB, e.gainDb)
         engine.setSoundParam(sound, com.beatlab.app.audio.NativeEngine.SoundParam.REVERSE, if (e.reversed) 1f else 0f)
-        progress.recordAction(action)
+        mark(action)
     }
 
     fun peaks(sound: Int, bins: Int): FloatArray = engine.peaks(sound, bins)
