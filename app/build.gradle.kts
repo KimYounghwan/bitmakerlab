@@ -13,8 +13,8 @@ android {
         applicationId = "com.beatlab.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
 
         externalNativeBuild {
             cmake {
@@ -23,14 +23,17 @@ android {
             }
         }
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Sideload builds are signed with the debug key; set up a real upload key before Play Store release.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
