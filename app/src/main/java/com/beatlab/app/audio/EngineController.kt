@@ -88,5 +88,9 @@ class EngineController {
     fun meters(out: FloatArray) = NativeEngine.nativeGetMeters(out)
     fun peaks(sound: Int, bins: Int): FloatArray = NativeEngine.nativeGetSoundPeaks(sound, bins)
     fun sampleRate(): Int = NativeEngine.nativeGetSampleRate()
+
+    /** Output latency in ms (measured, or estimated from the buffer until measured). 0 = not known yet. */
+    fun latencyMs(): Int = if (started) NativeEngine.nativeGetLatencyMs().toInt() else 0
+    fun audioInfo(): IntArray = NativeEngine.nativeGetAudioInfo()
     fun renderOffline(bars: Int, song: Boolean, solo: Int): FloatArray = NativeEngine.nativeRenderOffline(bars, song, solo)
 }

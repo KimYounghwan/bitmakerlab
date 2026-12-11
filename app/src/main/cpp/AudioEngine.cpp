@@ -27,6 +27,14 @@ bool AudioEngine::openStream() {
     }
     // Low latency: two bursts of buffering.
     stream_->setBufferSizeInFrames(stream_->getFramesPerBurst() * 2);
+    latencyMs_.store(0);
+    info_[0].store(stream_->getAudioApi() == oboe::AudioApi::AAudio ? 2 : 1);
+    info_[1].store(stream_->getPerformanceMode() == oboe::PerformanceMode::LowLatency ? 1 : 0);
+    info_[2].store(stream_->getSharingMode() == oboe::SharingMode::Exclusive ? 1 : 0);
+    info_[3].store(stream_->getSampleRate());
+    info_[4].store(stream_->getFramesPerBurst());
+    info_[5].store(stream_->getBufferSizeInFrames());
+    LOGI("audio path: api=%d lowLatency=%d exclusive=%d", info_[0].load(), info_[1].load(), info_[2].load());
 
     const int sr = stream_->getSampleRate();
     if (sr != bank_.sampleRate || bank_.sounds[0].empty() || !renderer_) {
@@ -52,6 +60,17 @@ void AudioEngine::stop() {
     }
 }
 
+double AudioEngine::latencyMs() const {
+    double measured = latencyMs_.load();
+    if (measured > 0) return measured;
+    int sr = info_[3].load();
+    return sr > 0 ? info_[5].load() * 1000.0 / sr : 0.0;
+}
+
+void AudioEngine::audioInfo(int out[6]) const {
+    for (int i = 0; i < 6; ++i) out[i] = info_[i].load();
+}
+
 void AudioEngine::triggerPad(int sound, float velocity, float pitch) {
     if (renderer_) renderer_->pushPad(PadEvent{sound, velocity, pitch});
 }
@@ -59,7 +78,7 @@ void AudioEngine::triggerPad(int sound, float velocity, float pitch) {
 oboe::DataCallbackResult AudioEngine::onAudioReady(oboe::AudioStream *stream, void *audioData, int32_t numFrames) {
     renderer_->render(static_cast<float *>(audioData), numFrames);
     // Latency is cheap to query but not free: refresh about twice a second.
-    if (++latencyCheck_ >= 100) {
+    if (++latencyCheck_ >= 25) {
         latencyCheck_ = 0;
         auto l = stream->calculateLatencyMillis();
         if (l) latencyMs_.store(l.value());

@@ -4,7 +4,15 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.input.pointer.PointerEventPass
+import com.beatlab.app.ui.components.AppIcons
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,13 +70,28 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
     val names = stringArrayResource(R.array.sound_names)
     val sel = state.selectedPad
     val edit = project.sounds[sel]
+    val peaks = remember(sel) { studio.peaks(sel, 48) }
+    // Output latency, refreshed once a second (display only; no timing depends on this).
+    val latency by produceState(0) {
+        while (true) {
+            value = studio.latencyMs()
+            delay(1000)
+        }
+    }
+    var latencyWarningDismissed by rememberSaveable { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        StudioHeader(nav, stringResource(R.string.pads_title), stringResource(R.string.pads_kit)) {
+        StudioHeader(
+            nav, stringResource(R.string.pads_title),
+            if (latency > 0) stringResource(R.string.pads_kit_latency, latency) else stringResource(R.string.pads_kit),
+        ) {
             GuideButton { guideUi.start(GuideKind.PADS) }
         }
         if (guideUi.shouldOffer(GuideKind.PADS)) {
             GuideOffer(stringResource(R.string.guide_offer_pads), { guideUi.start(GuideKind.PADS) }, { guideUi.dismiss(GuideKind.PADS) })
+        }
+        if (latency >= HIGH_LATENCY_MS && !latencyWarningDismissed) {
+            LatencyWarning(latency) { latencyWarningDismissed = true }
         }
         TransportCard(studio, state, project, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).guideTarget(targets, GuideTarget.TRANSPORT), targets)
 
@@ -122,7 +145,7 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
                         studio.updateSound(sel, "reverse") { it.copy(reversed = !it.reversed) }
                     }
                 }
-                Waveform(studio.peaks(sel, 48), edit.trimStart, edit.trimEnd, BL.SoundColors[sel])
+                Waveform(peaks, edit.trimStart, edit.trimEnd, BL.SoundColors[sel])
                 LabeledSlider(stringResource(R.string.trim_start), "${(edit.trimStart * 100).roundToInt()}%", edit.trimStart, 0f..0.95f) { v ->
                     studio.updateSound(sel, "trim") { it.copy(trimStart = v.coerceAtMost(it.trimEnd - 0.05f)) }
                 }
@@ -134,6 +157,31 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
                 }
             }
         }
+    }
+}
+
+private const val HIGH_LATENCY_MS = 60
+
+@Composable
+private fun LatencyWarning(latency: Int, onDismiss: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
+            .clip(RoundedCornerShape(14.dp)).background(BL.Orange.copy(alpha = 0.12f))
+            .border(1.dp, BL.Orange.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
+            .padding(start = 14.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(AppIcons.Headphones, contentDescription = null, tint = Color(0xFFFF8A5C), modifier = Modifier.padding(top = 2.dp).size(18.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(stringResource(R.string.latency_warn_title, latency), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = BL.Text)
+            Text(stringResource(R.string.latency_warn_body), fontSize = 12.sp, lineHeight = 18.sp, color = BL.Muted)
+        }
+        val close = stringResource(R.string.latency_warn_close)
+        Box(
+            Modifier.size(44.dp).clickable(role = Role.Button, onClickLabel = close, onClick = onDismiss).semantics { contentDescription = close },
+            contentAlignment = Alignment.Center,
+        ) { Icon(AppIcons.Close, contentDescription = null, tint = BL.Muted, modifier = Modifier.size(16.dp)) }
     }
 }
 
@@ -161,13 +209,18 @@ fun Pad(label: String, color: Color, selected: Boolean, modifier: Modifier, onDo
             .background(if (pressed) color else BL.Cell)
             .border(2.dp, if (selected) color else BL.Outline, RoundedCornerShape(14.dp))
             .pointerInput(Unit) {
-                detectTapGestures(onPress = {
-                    pressed = true
+                // React on the raw touch-down in the Initial pass: no tap detection, no waiting for parents.
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     down()
-                    tryAwaitRelease()
+                    pressed = true
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (event.changes.none { it.pressed }) break
+                    }
                     pressed = false
                     up()
-                })
+                }
             }
             .semantics {
                 contentDescription = label

@@ -63,6 +63,7 @@ object NativeEngine {
     external fun nativeGetPlayPosition(): Float
     external fun nativeGetLatencyMs(): Double
     external fun nativeGetSampleRate(): Int
+    external fun nativeGetAudioInfo(): IntArray
     external fun nativeGetMeters(out: FloatArray)
     external fun nativeGetSoundPeaks(sound: Int, bins: Int): FloatArray
     external fun nativeRenderOffline(bars: Int, songMode: Boolean, soloTrack: Int): FloatArray

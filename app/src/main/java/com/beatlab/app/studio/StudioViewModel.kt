@@ -379,14 +379,11 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
 
     fun padDown(sound: Int, velocity: Float) {
         val s = _state.value
-        _state.update { it.copy(selectedPad = sound, padsHit = it.padsHit + sound) }
-        if (s.noteRepeat) {
-            engine.setNoteRepeat(sound, 1)
-            mark("note_repeat_hit")
-        } else {
-            engine.pad(sound, velocity, 0f)
-        }
+        // Sound first: nothing else may run between the touch and the trigger.
+        if (s.noteRepeat) engine.setNoteRepeat(sound, 1) else engine.pad(sound, velocity, 0f)
         if (s.recording && s.playing) recordHit(sound, velocity)
+        _state.update { it.copy(selectedPad = sound, padsHit = it.padsHit + sound) }
+        if (s.noteRepeat) mark("note_repeat_hit")
     }
 
     fun padUp(sound: Int) {
@@ -434,6 +431,8 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun peaks(sound: Int, bins: Int): FloatArray = engine.peaks(sound, bins)
+
+    fun latencyMs(): Int = engine.latencyMs()
 
     // ---- arrange ----------------------------------------------------------------------
 

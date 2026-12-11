@@ -86,6 +86,10 @@
     <!-- Pads -->
     <string name="pads_title">드럼 패드</string>
     <string name="pads_kit">기본 합성 킷</string>
+    <string name="pads_kit_latency">기본 합성 킷 · 출력 지연 %1$dms</string>
+    <string name="latency_warn_title">소리가 늦게 나요 (약 %1$dms)</string>
+    <string name="latency_warn_body">블루투스 이어폰은 지연이 커요. 유선 이어폰이나 휴대폰 스피커로 연주해 보세요.</string>
+    <string name="latency_warn_close">닫기</string>
     <string name="bank_format">뱅크 %1$s</string>
     <string name="note_repeat">노트 반복</string>
     <string name="quantize">퀀타이즈</string>

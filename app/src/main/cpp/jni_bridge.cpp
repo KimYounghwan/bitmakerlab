@@ -93,6 +93,15 @@ JNIEXPORT jint JNICALL JNI_FN(nativeGetCurrentStep)(JNIEnv *, jobject) { return 
 JNIEXPORT jint JNICALL JNI_FN(nativeGetCurrentBar)(JNIEnv *, jobject) { return engine()->state().currentBar.load(); }
 JNIEXPORT jfloat JNICALL JNI_FN(nativeGetPlayPosition)(JNIEnv *, jobject) { return engine()->state().playPosition.load(); }
 JNIEXPORT jdouble JNICALL JNI_FN(nativeGetLatencyMs)(JNIEnv *, jobject) { return engine()->latencyMs(); }
+JNIEXPORT jintArray JNICALL JNI_FN(nativeGetAudioInfo)(JNIEnv *env, jobject) {
+    int info[6];
+    engine()->audioInfo(info);
+    jintArray arr = env->NewIntArray(6);
+    jint tmp[6];
+    for (int i = 0; i < 6; ++i) tmp[i] = info[i];
+    env->SetIntArrayRegion(arr, 0, 6, tmp);
+    return arr;
+}
 JNIEXPORT jint JNICALL JNI_FN(nativeGetSampleRate)(JNIEnv *, jobject) { return engine()->sampleRate(); }
 
 JNIEXPORT void JNICALL JNI_FN(nativeGetMeters)(JNIEnv *env, jobject, jfloatArray out) {
