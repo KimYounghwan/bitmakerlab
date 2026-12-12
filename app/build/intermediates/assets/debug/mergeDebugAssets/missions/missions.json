@@ -1,0 +1,179 @@
+{
+  "missions": [
+    {
+      "id": "b1", "course": 0, "order": 1, "type": "pattern", "bpm": 90,
+      "title": "첫 킥 찍기", "desc": "4박 킥으로 기본 박자 익히기",
+      "coach": "점선 칸에 킥을 찍어 기본 박자를 만들어 보세요",
+      "hint": "한 칸은 16분음표예요. 1번과 5번 칸이 박의 시작이에요.",
+      "tracks": [ { "sound": 0, "target": [0, 4] } ]
+    },
+    {
+      "id": "b2", "course": 0, "order": 2, "type": "pattern", "bpm": 90,
+      "title": "스네어로 백비트", "desc": "2·4박 스네어 넣기",
+      "coach": "킥 사이사이 3번과 7번 칸에 스네어를 넣어 백비트를 만들어 보세요",
+      "hint": "백비트는 둘째·넷째 박에 오는 스네어예요. 박수 치는 자리라고 생각하세요.",
+      "tracks": [ { "sound": 0, "target": [0, 4] }, { "sound": 1, "target": [2, 6] } ]
+    },
+    {
+      "id": "b3", "course": 0, "order": 3, "type": "pattern", "bpm": 90,
+      "title": "하이햇 8비트", "desc": "8분음표 하이햇 리듬",
+      "coach": "하이햇을 한 칸씩 건너 찍어 8비트 리듬을 완성해 보세요",
+      "hint": "홀수 칸(1·3·5·7)에 하이햇을 찍으면 8분음표가 돼요.",
+      "tracks": [ { "sound": 0, "target": [0, 4] }, { "sound": 1, "target": [2, 6] }, { "sound": 2, "target": [0, 2, 4, 6] } ]
+    },
+    {
+      "id": "b4", "course": 0, "order": 4, "type": "bpm", "bpm": 90,
+      "title": "BPM 바꿔 듣기", "desc": "같은 패턴을 80 · 140 BPM으로",
+      "coach": "같은 비트를 80 BPM과 140 BPM으로 각각 재생해서 느낌을 비교해 보세요",
+      "hint": "BPM은 1분에 박이 몇 번 오는지예요. 숫자가 클수록 빨라져요.",
+      "tempos": [80, 140],
+      "tracks": [ { "sound": 0, "target": [0, 4] }, { "sound": 1, "target": [2, 6] }, { "sound": 2, "target": [0, 2, 4, 6] } ]
+    },
+    {
+      "id": "b5", "course": 0, "order": 5, "type": "pattern", "bpm": 90,
+      "title": "첫 붐뱁 비트 완성", "desc": "킥·스네어·햇을 한 마디에",
+      "coach": "점선 칸을 모두 채워 한 마디 비트를 만들어 보세요",
+      "hint": "킥이 4번 칸에 한 번 더 들어가면 붐뱁 특유의 통통 튀는 느낌이 나요.",
+      "tracks": [ { "sound": 0, "target": [0, 3, 5] }, { "sound": 1, "target": [2, 6] }, { "sound": 2, "target": [0, 2, 4, 6] } ]
+    },
+    {
+      "id": "b6", "course": 0, "order": 6, "type": "studio", "boss": true, "xp": 300, "badge": "붐뱁 루키",
+      "title": "첫 곡 내보내기", "desc": "8마디 비트를 만들어 파일로",
+      "coach": "스튜디오에서 비트를 만들고 곡 구성에서 8마디를 채운 뒤 WAV로 내보내 보세요",
+      "hint": "곡 구성 화면에서 패턴을 고르고 마디 칸을 탭하면 채워져요.",
+      "conditions": [
+        { "id": "steps_min:8", "label": "패턴에 칸 8개 이상 찍기" },
+        { "id": "song_bars:8", "label": "곡 구성에서 8마디 채우기" },
+        { "id": "export", "label": "WAV로 내보내기" }
+      ]
+    },
+
+    {
+      "id": "i1", "course": 1, "order": 1, "type": "studio",
+      "title": "스윙으로 그루브", "desc": "스윙 50→60%의 차이 듣기",
+      "coach": "트랙 설정에서 스윙을 55–65%로 올리고 재생해 보세요. 리듬이 출렁이기 시작해요",
+      "hint": "스윙은 짝수 번째 16분음표를 살짝 늦게 치는 거예요.",
+      "conditions": [
+        { "id": "swing:0.55:0.65", "label": "스윙 55–65%로 맞추기" },
+        { "id": "play", "label": "재생해서 들어보기" }
+      ]
+    },
+    {
+      "id": "i2", "course": 1, "order": 2, "type": "studio",
+      "title": "벨로시티 강약", "desc": "하이햇에 셈여림 넣기",
+      "coach": "하이햇 칸을 길게 눌러 세기를 바꿔 보세요. 강약이 생기면 사람이 친 것처럼 들려요",
+      "hint": "칸을 길게 누를 때마다 세기가 강 → 중 → 약 순서로 바뀌어요.",
+      "conditions": [
+        { "id": "velocity", "label": "칸을 길게 눌러 세기 바꾸기" },
+        { "id": "steps_track:2:6", "label": "하이햇 칸 6개 이상 찍기" }
+      ]
+    },
+    {
+      "id": "i3", "course": 1, "order": 3, "type": "studio",
+      "title": "808 베이스 라인", "desc": "음 높이로 베이스 멜로디",
+      "coach": "808 트랙에 칸을 찍고 피치를 바꿔 베이스 멜로디를 만들어 보세요",
+      "hint": "808 트랙 이름을 누르면 아래에 피치 조절이 나와요.",
+      "conditions": [
+        { "id": "steps_track:5:3", "label": "808 칸 3개 이상 찍기" },
+        { "id": "pitch_808", "label": "808 피치 바꾸기" }
+      ]
+    },
+    {
+      "id": "i4", "course": 1, "order": 4, "type": "studio",
+      "title": "샘플 다듬기", "desc": "자르고 뒤집어 새 소리 만들기",
+      "coach": "패드 화면의 샘플 편집에서 시작·끝을 자르고 리버스로 뒤집어 보세요",
+      "hint": "파형 아래 시작·끝 슬라이더로 소리의 앞뒤를 자를 수 있어요.",
+      "conditions": [
+        { "id": "trim", "label": "샘플 시작이나 끝 자르기" },
+        { "id": "reverse", "label": "리버스 써보기" }
+      ]
+    },
+    {
+      "id": "i5", "course": 1, "order": 5, "type": "studio",
+      "title": "이펙트로 공간감", "desc": "리버브 · EQ 사용",
+      "coach": "믹서에서 스네어에 리버브를 걸고, EQ 저역 컷으로 소리를 정리해 보세요",
+      "hint": "리버브는 소리를 넓은 방에 있는 것처럼 만들어요.",
+      "conditions": [
+        { "id": "reverb", "label": "리버브 보내기 올리기" },
+        { "id": "lowcut", "label": "EQ 저역 컷 켜기" }
+      ]
+    },
+    {
+      "id": "i6", "course": 1, "order": 6, "type": "studio", "boss": true, "xp": 300, "badge": "그루브 메이커",
+      "title": "트랩 비트 완성", "desc": "130 BPM 이상 트랩 8마디",
+      "coach": "130 BPM 이상에서 촘촘한 하이햇의 트랩 비트를 만들어 8마디로 내보내 보세요",
+      "hint": "홈의 트랩 템플릿에서 시작하면 쉬워요.",
+      "conditions": [
+        { "id": "bpm_min:130", "label": "BPM 130 이상" },
+        { "id": "steps_track:2:10", "label": "하이햇 칸 10개 이상" },
+        { "id": "song_bars:8", "label": "곡 구성 8마디" },
+        { "id": "export", "label": "내보내기" }
+      ]
+    },
+
+    {
+      "id": "a1", "course": 2, "order": 1, "type": "studio",
+      "title": "믹스 밸런스", "desc": "킥과 808이 부딪치지 않게",
+      "coach": "트랙 볼륨을 맞추고 뮤트·솔로로 비교하며 새츄레이션으로 힘을 더해 보세요",
+      "hint": "솔로를 켜면 그 트랙만 들려서 소리를 비교하기 좋아요.",
+      "conditions": [
+        { "id": "volume", "label": "트랙 볼륨 조절하기" },
+        { "id": "mute_or_solo", "label": "뮤트나 솔로로 비교해 듣기" },
+        { "id": "drive", "label": "새츄레이션 써보기" }
+      ]
+    },
+    {
+      "id": "a2", "course": 2, "order": 2, "type": "studio",
+      "title": "곡 구성 짜기", "desc": "인트로-벌스-훅",
+      "coach": "패턴 A·B·C를 모두 만들고 곡 구성에 12마디 이상 배치해 보세요",
+      "hint": "시퀀서 위쪽의 패턴 이름을 눌러 다른 패턴을 편집할 수 있어요.",
+      "conditions": [
+        { "id": "pattern_count:3", "label": "패턴 A·B·C 모두 만들기" },
+        { "id": "song_patterns:3", "label": "곡 구성에 세 패턴 모두 쓰기" },
+        { "id": "song_bars:12", "label": "12마디 이상 배치" }
+      ]
+    },
+    {
+      "id": "a3", "course": 2, "order": 3, "type": "studio",
+      "title": "필터 빌드업", "desc": "저역을 깎아 긴장감 만들기",
+      "coach": "저역 컷을 400Hz 이상으로 올려 소리를 가늘게 만든 뒤 다시 풀어 보세요",
+      "hint": "훅 직전에 저역을 깎았다가 훅에서 풀면 터지는 느낌이 나요.",
+      "conditions": [
+        { "id": "lowcut_high:400", "label": "저역 컷 400Hz 이상" },
+        { "id": "play", "label": "재생해서 들어보기" }
+      ]
+    },
+    {
+      "id": "a4", "course": 2, "order": 4, "type": "studio",
+      "title": "나만의 킷 만들기", "desc": "소리를 골라 다듬기",
+      "coach": "트랙의 소리를 다른 소리로 바꾸고, 샘플 게인과 길이를 다듬어 나만의 킷을 만들어 보세요",
+      "hint": "트랙 이름을 길게 누르면 소리를 바꿀 수 있어요.",
+      "conditions": [
+        { "id": "sound_change", "label": "트랙 소리 바꾸기" },
+        { "id": "gain", "label": "샘플 게인 조절" },
+        { "id": "trim", "label": "샘플 자르기" }
+      ]
+    },
+    {
+      "id": "a5", "course": 2, "order": 5, "type": "studio",
+      "title": "마스터링 기초", "desc": "음압 · 컴프레서",
+      "coach": "믹서의 마스터 채널에서 컴프레서를 켜고 끄며 비교하고 마스터 볼륨을 맞춰 보세요",
+      "hint": "컴프레서는 큰 소리를 눌러 전체 음량을 고르게 만들어요.",
+      "conditions": [
+        { "id": "compressor", "label": "마스터 컴프레서 켜고 끄기" },
+        { "id": "master_volume", "label": "마스터 볼륨 조절" }
+      ]
+    },
+    {
+      "id": "a6", "course": 2, "order": 6, "type": "studio", "boss": true, "xp": 300, "badge": "프로듀서",
+      "title": "완곡 & 공유", "desc": "16마디 곡을 완성해 공유",
+      "coach": "세 패턴으로 16마디 곡을 완성하고 친구에게 공유해 보세요",
+      "hint": "내보내기 화면의 공유하기 버튼을 누르면 돼요.",
+      "conditions": [
+        { "id": "song_bars:16", "label": "16마디 채우기" },
+        { "id": "song_patterns:3", "label": "세 패턴 모두 쓰기" },
+        { "id": "share", "label": "공유하기" }
+      ]
+    }
+  ]
+}

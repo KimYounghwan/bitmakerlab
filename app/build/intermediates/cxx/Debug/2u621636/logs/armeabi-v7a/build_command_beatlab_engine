@@ -1,0 +1,4 @@
+/usr/local/lib/android/sdk/cmake/3.22.1/bin/ninja \
+  -C \
+  /home/runner/work/bitmakerlab/bitmakerlab/app/.cxx/Debug/2u621636/armeabi-v7a \
+  beatlab_engine

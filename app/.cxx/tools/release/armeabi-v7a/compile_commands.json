@@ -1,0 +1,22 @@
+[
+{
+  "directory": "/home/runner/work/bitmakerlab/bitmakerlab/app/.cxx/RelWithDebInfo/244n4y6h/armeabi-v7a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dbeatlab_engine_EXPORTS -isystem /home/runner/.gradle/caches/8.14.3/transforms/f25a23cf4d21c251bbc7bfbd074c62bc/transformed/oboe-1.9.0/prefab/modules/oboe/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O2 -O2 -g -DNDEBUG -fPIC -Wall -Wextra -Wno-unused-parameter -ffast-math -o CMakeFiles/beatlab_engine.dir/Synth.cpp.o -c /home/runner/work/bitmakerlab/bitmakerlab/app/src/main/cpp/Synth.cpp",
+  "file": "/home/runner/work/bitmakerlab/bitmakerlab/app/src/main/cpp/Synth.cpp"
+},
+{
+  "directory": "/home/runner/work/bitmakerlab/bitmakerlab/app/.cxx/RelWithDebInfo/244n4y6h/armeabi-v7a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dbeatlab_engine_EXPORTS -isystem /home/runner/.gradle/caches/8.14.3/transforms/f25a23cf4d21c251bbc7bfbd074c62bc/transformed/oboe-1.9.0/prefab/modules/oboe/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O2 -O2 -g -DNDEBUG -fPIC -Wall -Wextra -Wno-unused-parameter -ffast-math -o CMakeFiles/beatlab_engine.dir/Renderer.cpp.o -c /home/runner/work/bitmakerlab/bitmakerlab/app/src/main/cpp/Renderer.cpp",
+  "file": "/home/runner/work/bitmakerlab/bitmakerlab/app/src/main/cpp/Renderer.cpp"
+},
+{
+  "directory": "/home/runner/work/bitmakerlab/bitmakerlab/app/.cxx/RelWithDebInfo/244n4y6h/armeabi-v7a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dbeatlab_engine_EXPORTS -isystem /home/runner/.gradle/caches/8.14.3/transforms/f25a23cf4d21c251bbc7bfbd074c62bc/transformed/oboe-1.9.0/prefab/modules/oboe/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O2 -O2 -g -DNDEBUG -fPIC -Wall -Wextra -Wno-unused-parameter -ffast-math -o CMakeFiles/beatlab_engine.dir/AudioEngine.cpp.o -c /home/runner/work/bitmakerlab/bitmakerlab/app/src/main/cpp/AudioEngine.cpp",
+  "file": "/home/runner/work/bitmakerlab/bitmakerlab/app/src/main/cpp/AudioEngine.cpp"
+},
+{
+  "directory": "/home/runner/work/bitmakerlab/bitmakerlab/app/.cxx/RelWithDebInfo/244n4y6h/armeabi-v7a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dbeatlab_engine_EXPORTS -isystem /home/runner/.gradle/caches/8.14.3/transforms/f25a23cf4d21c251bbc7bfbd074c62bc/transformed/oboe-1.9.0/prefab/modules/oboe/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O2 -O2 -g -DNDEBUG -fPIC -Wall -Wextra -Wno-unused-parameter -ffast-math -o CMakeFiles/beatlab_engine.dir/jni_bridge.cpp.o -c /home/runner/work/bitmakerlab/bitmakerlab/app/src/main/cpp/jni_bridge.cpp",
+  "file": "/home/runner/work/bitmakerlab/bitmakerlab/app/src/main/cpp/jni_bridge.cpp"
+}
+]

@@ -1,0 +1,30 @@
+102:> Task :app:compileDebugKotlin FAILED
+103:e: file:///home/runner/work/bitmakerlab/bitmakerlab/app/src/main/java/com/beatlab/app/ui/screens/SoundsUi.kt:6:36 Unresolved reference 'ExperimentalLayoutApi'.
+104:e: file:///home/runner/work/bitmakerlab/bitmakerlab/app/src/main/java/com/beatlab/app/ui/screens/SoundsUi.kt:226:42 Unresolved reference 'ExperimentalLayoutApi'.
+105:e: file:///home/runner/work/bitmakerlab/bitmakerlab/app/src/main/java/com/beatlab/app/ui/screens/SoundsUi.kt:226:42 Annotation argument must be a compile-time constant.
+106:e: file:///home/runner/work/bitmakerlab/bitmakerlab/app/src/main/java/com/beatlab/app/ui/screens/SoundsUi.kt:337:29 The API of this layout is experimental and is likely to change in the future.
+107-
+108:> Task :app:compileReleaseKotlin FAILED
+109:e: file:///home/runner/work/bitmakerlab/bitmakerlab/app/src/main/java/com/beatlab/app/ui/screens/SoundsUi.kt:6:36 Unresolved reference 'ExperimentalLayoutApi'.
+110:e: file:///home/runner/work/bitmakerlab/bitmakerlab/app/src/main/java/com/beatlab/app/ui/screens/SoundsUi.kt:226:42 Unresolved reference 'ExperimentalLayoutApi'.
+111:e: file:///home/runner/work/bitmakerlab/bitmakerlab/app/src/main/java/com/beatlab/app/ui/screens/SoundsUi.kt:226:42 Annotation argument must be a compile-time constant.
+112:e: file:///home/runner/work/bitmakerlab/bitmakerlab/app/src/main/java/com/beatlab/app/ui/screens/SoundsUi.kt:337:29 The API of this layout is experimental and is likely to change in the future.
+113-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797035763965.json
+114-
+115-[Incubating] Problems report is available at: file:///home/runner/work/bitmakerlab/bitmakerlab/build/reports/problems/problems-report.html
+116-
+--
+121:* What went wrong:
+122-Execution failed for task ':app:compileDebugKotlin'.
+123-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+124-   > Compilation error. See log for more details
+125-
+--
+331:* What went wrong:
+332-Execution failed for task ':app:compileReleaseKotlin'.
+333-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+334-   > Compilation error. See log for more details
+335-
+--
+557:BUILD FAILED in 1m 10s
+558-72 actionable tasks: 59 executed, 13 from cache

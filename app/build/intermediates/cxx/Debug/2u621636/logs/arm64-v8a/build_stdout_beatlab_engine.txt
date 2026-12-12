@@ -1,0 +1,6 @@
+ninja: Entering directory `/home/runner/work/bitmakerlab/bitmakerlab/app/.cxx/Debug/2u621636/arm64-v8a'
+[1/5] Building CXX object CMakeFiles/beatlab_engine.dir/Renderer.cpp.o
+[2/5] Building CXX object CMakeFiles/beatlab_engine.dir/AudioEngine.cpp.o
+[3/5] Building CXX object CMakeFiles/beatlab_engine.dir/jni_bridge.cpp.o
+[4/5] Building CXX object CMakeFiles/beatlab_engine.dir/Synth.cpp.o
+[5/5] Linking CXX shared library /home/runner/work/bitmakerlab/bitmakerlab/app/build/intermediates/cxx/Debug/2u621636/obj/arm64-v8a/libbeatlab_engine.so

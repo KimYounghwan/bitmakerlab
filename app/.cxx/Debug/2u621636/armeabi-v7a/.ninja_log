@@ -1,0 +1,6 @@
+# ninja log v5
+2	1191	1797035811763523207	CMakeFiles/beatlab_engine.dir/AudioEngine.cpp.o	8efa2077e93e4313
+5	1383	1797035811949514542	CMakeFiles/beatlab_engine.dir/jni_bridge.cpp.o	a63cecd5dddce34c
+1	1504	1797035812078508532	CMakeFiles/beatlab_engine.dir/Renderer.cpp.o	3ebb07e98e9fd3c8
+0	1797	1797035812371494883	CMakeFiles/beatlab_engine.dir/Synth.cpp.o	f3f0f4f08ff17a9f
+1798	1824	1797035812401493485	/home/runner/work/bitmakerlab/bitmakerlab/app/build/intermediates/cxx/Debug/2u621636/obj/armeabi-v7a/libbeatlab_engine.so	4a294ca8a5fd448a

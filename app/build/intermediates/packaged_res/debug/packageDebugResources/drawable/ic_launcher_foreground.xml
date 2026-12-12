@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4x4 pad grid with a lit diagonal, on the 108dp adaptive canvas (safe zone 66dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#C6F432" android:pathData="M30,30h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M43,30h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M56,30h10v10h-10z" />
+    <path android:fillColor="#C6F432" android:pathData="M69,30h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M30,43h10v10h-10z" />
+    <path android:fillColor="#C6F432" android:pathData="M43,43h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M56,43h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M69,43h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M30,56h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M43,56h10v10h-10z" />
+    <path android:fillColor="#C6F432" android:pathData="M56,56h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M69,56h10v10h-10z" />
+    <path android:fillColor="#C6F432" android:pathData="M30,69h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M43,69h10v10h-10z" />
+    <path android:fillColor="#2C2F38" android:pathData="M56,69h10v10h-10z" />
+    <path android:fillColor="#C6F432" android:pathData="M69,69h10v10h-10z" />
+</vector>

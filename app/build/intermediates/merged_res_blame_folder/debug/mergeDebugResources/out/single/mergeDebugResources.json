@@ -1,0 +1,22 @@
+[
+    {
+        "merged": "com.beatlab.app-debug-52:/xml_file_paths.xml.flat",
+        "source": "com.beatlab.app-main-54:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.beatlab.app-debug-52:/font_space_grotesk_bold.ttf.flat",
+        "source": "com.beatlab.app-main-54:/font/space_grotesk_bold.ttf"
+    },
+    {
+        "merged": "com.beatlab.app-debug-52:/font_space_grotesk_medium.ttf.flat",
+        "source": "com.beatlab.app-main-54:/font/space_grotesk_medium.ttf"
+    },
+    {
+        "merged": "com.beatlab.app-debug-52:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.beatlab.app-main-54:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.beatlab.app-debug-52:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.beatlab.app-main-54:/drawable/ic_launcher_foreground.xml"
+    }
+]
