@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>패드에 소리 넣기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; box-sizing: border-box; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; overflow: hidden">
+  <div aria-hidden="true" style="padding: 14px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div style="width: 44px; height: 44px; border-radius: 12px; background: #181A21"></div>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 17px; font-weight: 700">드럼 패드</span>
+        <span style="font-size: 12px; color: #9AA0AE">길게 누르면 소리를 바꿀 수 있어요</span>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{bgPads}}" as="p" hint-placeholder-count="12">
+        <div style="aspect-ratio: 1 / 1; border-radius: 14px; background: #1C1E25; border: 2px solid {{p.border}}"></div>
+      </sc-for>
+    </div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(8, 9, 12, 0.72)"></div>
+
+  <div role="dialog" aria-label="패드에 소리 넣기" style="position: absolute; left: 0; right: 0; bottom: 0; border-radius: 24px 24px 0 0; background: #181A21; padding: 10px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+    <div style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #33363F"></div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 18px; font-weight: 700">패드 7에 넣을 소리</h1>
+      <span style="font-size: 12px; color: #9AA0AE">지금: {{currentName}}</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button style="height: 48px; border-radius: 14px; border: none; background: #C6F432; color: #0E0F13; font-size: 14px; font-weight: 700">파일에서 가져오기</button>
+      <button onClick="{{reset}}" style="height: 48px; border-radius: 14px; border: 1px solid #33363F; background: transparent; color: #F2F3F5; font-size: 14px">원래 소리로</button>
+    </div>
+
+    <span style="font-size: 13px; font-weight: 700; color: #9AA0AE">내 소리</span>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{mine}}" as="m" hint-placeholder-count="2">
+        <button onClick="{{m.pick}}" style="height: 52px; border-radius: 12px; border: 1px solid {{m.border}}; background: #121318; color: #F2F3F5; display: flex; align-items: center; gap: 10px; padding: 0 12px; text-align: left">
+          <span style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; border: 2px solid {{m.ring}}; display: flex; align-items: center; justify-content: center"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{m.dot}}"></span></span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column">
+            <span style="font-size: 14px">{{m.name}}</span>
+            <span style="font-size: 11px; color: #9AA0AE">{{m.meta}}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+
+    <span style="font-size: 13px; font-weight: 700; color: #9AA0AE">기본 소리</span>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{kit}}" as="k" hint-placeholder-count="16">
+        <button onClick="{{k.pick}}" style="height: 44px; border-radius: 10px; border: none; background: {{k.bg}}; color: {{k.fg}}; font-size: 12px; white-space: nowrap; overflow: hidden; padding: 0 4px">{{k.n}}</button>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pick: 'kit:6' }; }
+  renderVals() {
+    const names = ['킥', '스네어', '하이햇', '오픈햇', '클랩', '림샷', '808 C', '808 D#', '탐 로우', '탐 하이', '셰이커', '크래시', '보컬 찹 1', '보컬 찹 2', 'FX 라이저', '스크래치'];
+    const mineList = [
+      { id: 'a', name: 'Dusty Kick 02.wav', meta: '0.6초' },
+      { id: 'b', name: 'Vinyl Snap.mp3', meta: '0.4초' }
+    ];
+    const pick = this.state.pick;
+    const mine = mineList.map((m) => {
+      const sel = pick === 'mine:' + m.id;
+      return { ...m, border: sel ? '#C6F432' : '#262932', ring: sel ? '#C6F432' : '#6B7080', dot: sel ? '#C6F432' : 'transparent',
+        pick: () => this.setState({ pick: 'mine:' + m.id }) };
+    });
+    const kit = names.map((n, i) => {
+      const sel = pick === 'kit:' + i;
+      return { n, bg: sel ? '#C6F432' : '#23262F', fg: sel ? '#0E0F13' : '#F2F3F5', pick: () => this.setState({ pick: 'kit:' + i }) };
+    });
+    const cur = pick.startsWith('kit:') ? names[Number(pick.slice(4))] : mineList.find((m) => 'mine:' + m.id === pick).name;
+    return {
+      mine, kit, currentName: cur,
+      reset: () => this.setState({ pick: 'kit:6' }),
+      bgPads: Array.from({ length: 12 }, (_, i) => ({ border: i === 6 ? '#C6F432' : '#262932' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>사운드</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C6F432}a:hover{color:#E2FF8A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 1320px; box-sizing: border-box; background: #0E0F13; color: #F2F3F5; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="flex-grow: 1; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700">사운드</h1>
+      <span style="font-size: 12px; color: #9AA0AE">탭해서 듣고, 패드에 넣어 쓸 수 있어요</span>
+    </div>
+
+    <div style="padding: 14px; border-radius: 16px; background: #181A21; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <span style="font-size: 15px; font-weight: 700">내 소리</span>
+        <button style="height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: #C6F432; color: #0E0F13; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>파일 가져오기
+        </button>
+      </div>
+      <sc-for list="{{mine}}" as="m" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #262932">
+          <button aria-label="{{m.playLabel}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: none; background: #23262F; color: #F2F3F5; display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"></path></svg>
+          </button>
+          <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.name}}</span>
+            <span style="font-size: 12px; color: #9AA0AE">{{m.meta}}</span>
+          </div>
+          <a href="PadSound.dc.html" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #33363F; color: #F2F3F5; font-size: 12px; text-decoration: none; display: flex; align-items: center; flex-shrink: 0">패드에 넣기</a>
+        </div>
+      </sc-for>
+      <span style="font-size: 11px; color: #6B7080">WAV · MP3 · M4A · OGG · FLAC, 10초까지 가져올 수 있어요</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; font-weight: 700; color: #9AA0AE">기본 사운드킷</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{kit}}" as="k" hint-placeholder-count="16">
+          <button style="height: 44px; border-radius: 12px; border: none; background: #181A21; color: #F2F3F5; font-size: 12px; display: flex; align-items: center; gap: 6px; padding: 0 8px; white-space: nowrap; overflow: hidden">
+            <span style="width: 6px; height: 6px; flex-shrink: 0; border-radius: 3px; background: {{k.c}}"></span>{{k.n}}
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; font-weight: 700; color: #9AA0AE">샘플 구하기</span>
+      <span style="font-size: 12px; line-height: 1.5; color: #9AA0AE">아래 사이트에서 받은 파일은 위의 ‘파일 가져오기’로 넣으세요. 소리마다 쓸 수 있는 조건이 달라요.</span>
+      <sc-for list="{{sites}}" as="s" hint-placeholder-count="5">
+        <a href="#" style="text-decoration: none; color: #F2F3F5; padding: 14px; border-radius: 16px; background: #181A21; border: 1px solid {{s.border}}; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="font-size: 15px; font-weight: 700">{{s.name}}</span>
+            <span style="font-size: 12px; color: #C6F432; flex-grow: 1">{{s.domain}}</span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA0AE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path></svg>
+          </div>
+          <span style="font-size: 12px; color: #9AA0AE">{{s.how}}</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{s.tags}}" as="t" hint-placeholder-count="2">
+              <span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</span>
+            </sc-for>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav style="height: 72px; flex-shrink: 0; margin-top: 20px; border-top: 1px solid #262932; background: #121318; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+    <a href="Main.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>홈</a>
+    <a href="Sequencer.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>스튜디오</a>
+    <a href="Learn.dc.html" style="text-decoration: none; color: #9AA0AE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c3 2 9 2 12 0v-5"></path></svg>배우기</a>
+    <a href="#" style="text-decoration: none; color: #C6F432; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>사운드</a>
+    <a href="#" style="text-decoration: none; color: #9AA0AE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>내 비트</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const names = ['킥', '스네어', '하이햇', '오픈햇', '클랩', '림샷', '808 C', '808 D#', '탐 로우', '탐 하이', '셰이커', '크래시', '보컬 찹 1', '보컬 찹 2', 'FX 라이저', '스크래치'];
+    const colors = ['#C6F432', '#FF6A3D', '#7FD4FF', '#7FD4FF', '#FF6A3D', '#FF6A3D', '#C6F432', '#C6F432', '#B79CFF', '#B79CFF', '#7FD4FF', '#7FD4FF', '#FFC94D', '#FFC94D', '#B79CFF', '#FFC94D'];
+    const tag = (label, kind) => ({
+      label,
+      bg: kind === 'ok' ? 'rgba(198, 244, 50, 0.14)' : kind === 'warn' ? 'rgba(255, 106, 61, 0.14)' : '#23262F',
+      fg: kind === 'ok' ? '#C6F432' : kind === 'warn' ? '#FF8A5C' : '#9AA0AE'
+    });
+    return {
+      mine: [
+        { name: 'Dusty Kick 02.wav', meta: '0.6초 · 패드 1 (킥)에 사용 중', playLabel: 'Dusty Kick 02 듣기' },
+        { name: 'Vinyl Snap.mp3', meta: '0.4초 · 아직 패드에 없음', playLabel: 'Vinyl Snap 듣기' }
+      ],
+      kit: names.map((n, i) => ({ n, c: colors[i] })),
+      sites: [
+        { name: 'Freesound', domain: 'freesound.org', how: '무료 가입 후 하나씩 다운로드', border: '#262932',
+          tags: [tag('CC0 자유', 'ok'), tag('CC-BY 출처 표기', 'info'), tag('CC-BY-NC 비상업만', 'warn')] },
+        { name: 'BandLab Sounds', domain: 'bandlab.com/sounds', how: '무료 가입 후 웹이나 앱에서 다운로드', border: '#262932',
+          tags: [tag('로열티 프리', 'ok'), tag('무료', 'info')] },
+        { name: 'Splice', domain: 'splice.com/sounds', how: '유료 구독 크레딧, 데스크톱 앱', border: '#262932',
+          tags: [tag('로열티 프리', 'ok'), tag('상업적 사용 가능', 'ok'), tag('유료', 'info')] },
+        { name: 'Loopcloud', domain: 'loopcloud.com', how: '유료 구독 포인트, 앱이나 DAW 플러그인', border: '#262932',
+          tags: [tag('로열티 프리', 'ok'), tag('유료', 'info')] },
+        { name: 'r/Drumkits', domain: 'reddit.com/r/Drumkits', how: '글에 있는 외부 링크로 받기', border: 'rgba(255, 106, 61, 0.5)',
+          tags: [tag('주의: 허락 없이 따온 소리가 섞여 있을 수 있음', 'warn')] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
