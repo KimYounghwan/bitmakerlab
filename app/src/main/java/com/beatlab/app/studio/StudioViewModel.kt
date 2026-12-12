@@ -2,6 +2,12 @@ package com.beatlab.app.studio
 
 import android.app.Application
 import android.content.Intent
+import android.net.Uri
+import com.beatlab.app.audio.AudioDecoder
+import com.beatlab.app.model.BUILTIN_PREFIX
+import com.beatlab.app.model.SOUND_COUNT
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.beatlab.app.BeatlabApplication
@@ -51,6 +57,8 @@ data class StudioState(
     val canRedo: Boolean = false,
     /** Selected pattern in the arrange palette (-1 = eraser). */
     val arrangeBrush: Int = 0,
+    /** A sound file is being decoded. */
+    val importing: Boolean = false,
     /** Hands-on guide currently open, if any. */
     val guide: GuideKind? = null,
     val guideStep: Int = 0,
@@ -64,6 +72,8 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
     private val engine = container.engine
     private val repo = container.projects
     private val progress = container.progress
+    private val library = container.library
+    val librarySounds = library.sounds
     private val exporter = Exporter(app, engine)
 
     private val _state = MutableStateFlow(StudioState())
@@ -137,6 +147,7 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
         container.currentProject.value = p
         engine.setSongMode(false)
         engine.loadProject(p, 0)
+        applySlots(p)
     }
 
     /** Studio screens call this when shown: a mission preview may have changed the engine. */
@@ -146,6 +157,7 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
         engine.loadProject(p, s.editPattern)
         engine.setSongMode(s.songMode)
         engine.setMetronome(s.metronome)
+        applySlots(p)
     }
 
     private fun edit(undoKey: String? = null, change: (Project) -> Project) {
@@ -197,6 +209,7 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(project = p, canUndo = undo.isNotEmpty(), canRedo = redo.isNotEmpty()) }
         container.currentProject.value = p
         engine.loadProject(p, _state.value.editPattern)
+        applySlots(p)
         scheduleSave()
     }
 
@@ -431,6 +444,101 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun peaks(sound: Int, bins: Int): FloatArray = engine.peaks(sound, bins)
+
+    // ---- pad sounds and the user sound library ------------------------------------------
+
+    /** Loads what each pad slot should play into the engine (built-in, another built-in, or a user sample). */
+    private fun applySlots(p: Project) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                for (slot in 0 until SOUND_COUNT) applySlot(slot, p.sounds[slot].source)
+            }
+        }
+    }
+
+    private suspend fun applySlot(slot: Int, source: String?) {
+        when {
+            source == null -> engine.resetSample(slot)
+            source.startsWith(BUILTIN_PREFIX) -> engine.useBuiltin(slot, source.removePrefix(BUILTIN_PREFIX).toIntOrNull() ?: slot)
+            else -> {
+                val sound = library.get(source)
+                val data = library.load(source)
+                if (sound != null && data != null) engine.loadSample(slot, data, sound.sampleRate) else engine.resetSample(slot)
+            }
+        }
+    }
+
+    /** Name of what a pad slot plays, for labels. */
+    fun slotName(p: Project, slot: Int, builtinNames: List<String>): String {
+        val src = p.sounds.getOrNull(slot)?.source ?: return builtinNames[slot]
+        if (src.startsWith(BUILTIN_PREFIX)) return builtinNames.getOrElse(src.removePrefix(BUILTIN_PREFIX).toIntOrNull() ?: slot) { builtinNames[slot] }
+        return library.get(src)?.name?.substringBeforeLast('.') ?: builtinNames[slot]
+    }
+
+    /** Sets what pad [slot] plays. [source] as in [SoundEdit.source]; trims and reverse are reset. */
+    fun assignSlot(slot: Int, source: String?) {
+        val normalized = if (source == "$BUILTIN_PREFIX$slot") null else source
+        edit { p -> p.copy(sounds = p.sounds.mapIndexed { i, e -> if (i == slot) SoundEdit(source = normalized) else e }) }
+        val e = _state.value.project?.sounds?.get(slot) ?: return
+        engine.setSoundParam(slot, com.beatlab.app.audio.NativeEngine.SoundParam.TRIM_START, e.trimStart)
+        engine.setSoundParam(slot, com.beatlab.app.audio.NativeEngine.SoundParam.TRIM_END, e.trimEnd)
+        engine.setSoundParam(slot, com.beatlab.app.audio.NativeEngine.SoundParam.GAIN_DB, e.gainDb)
+        engine.setSoundParam(slot, com.beatlab.app.audio.NativeEngine.SoundParam.REVERSE, 0f)
+        _state.update { it.copy(selectedPad = slot) }
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { applySlot(slot, normalized) }
+            engine.pad(slot)
+        }
+        progress.recordAction("sound_change")
+    }
+
+    /** Imports an audio file into the library and, if [targetSlot] is set, puts it on that pad. */
+    fun importSound(uri: Uri, targetSlot: Int?) {
+        val app = getApplication<Application>()
+        _state.update { it.copy(importing = true) }
+        viewModelScope.launch {
+            runCatching { library.import(uri) }
+                .onSuccess { r ->
+                    _state.update { it.copy(importing = false) }
+                    if (targetSlot != null) {
+                        ensureProject()
+                        assignSlot(targetSlot, r.sound.id)
+                    } else {
+                        previewSound(r.sound.id)
+                    }
+                    _messages.value = if (r.truncated) app.getString(R.string.import_truncated, AudioDecoder.MAX_SECONDS)
+                    else app.getString(R.string.import_done, r.sound.name)
+                }
+                .onFailure {
+                    _state.update { it.copy(importing = false) }
+                    _messages.value = app.getString(R.string.import_failed)
+                }
+        }
+    }
+
+    fun previewSound(id: String) {
+        viewModelScope.launch {
+            val sound = library.get(id) ?: return@launch
+            val data = library.load(id) ?: return@launch
+            engine.preview(data, sound.sampleRate)
+        }
+    }
+
+    /** Deletes a library sound; pads that used it go back to their built-in sound. */
+    fun deleteSound(id: String) {
+        val p = _state.value.project
+        if (p != null) {
+            p.sounds.forEachIndexed { slot, e -> if (e.source == id) assignSlot(slot, null) }
+        }
+        viewModelScope.launch {
+            library.delete(id)
+            // Other saved beats that still point at it fall back to built-in when opened.
+        }
+    }
+
+    /** Pads (1-based numbers) in the open project that play [id]. */
+    fun padsUsing(id: String): List<Int> =
+        _state.value.project?.sounds?.mapIndexedNotNull { i, e -> if (e.source == id) i + 1 else null }.orEmpty()
 
     fun latencyMs(): Int = engine.latencyMs()
 

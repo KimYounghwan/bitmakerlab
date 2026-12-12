@@ -58,8 +58,9 @@ void Renderer::render(float *out, int frames) {
 
 void Renderer::trigger(int sound, int bus, float velocity, float pitchSemis, float decay) {
     if (sound < 0 || sound >= kSounds) return;
-    const std::vector<float> &data = bank_.sounds[sound];
-    if (data.size() < 128) return;
+    const std::vector<float> *buffer = bank_.get(sound);
+    if (buffer == nullptr || buffer->size() < 128) return;
+    const std::vector<float> &data = *buffer;
 
     const float cutStep = 1.f / (0.005f * sr_);
     for (auto &v : voices_) {
@@ -88,6 +89,7 @@ void Renderer::trigger(int sound, int bus, float velocity, float pitchSemis, flo
     }
     slot->active = true;
     slot->sound = sound;
+    slot->data = buffer;
     slot->bus = bus;
     slot->start = start;
     slot->end = end;
@@ -186,7 +188,7 @@ void Renderer::processBlock(float *out, int frames) {
 
         for (auto &v : voices_) {
             if (!v.active) continue;
-            const std::vector<float> &d = bank_.sounds[v.sound];
+            const std::vector<float> &d = *v.data;
             size_t idx = static_cast<size_t>(v.pos);
             if (idx + 1 >= d.size()) { v.active = false; continue; }
             float frac = static_cast<float>(v.pos - idx);

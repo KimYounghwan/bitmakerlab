@@ -41,6 +41,7 @@ private:
 struct Voice {
     bool active = false;
     int sound = 0;
+    const std::vector<float> *data = nullptr;  // buffer the voice started on (kept alive by SoundBank)
     int bus = 0;
     double pos = 0;      // read position in samples (inside [start, end))
     double rate = 1;

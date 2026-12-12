@@ -11,7 +11,9 @@ constexpr int kPadBus = kTracks;
 constexpr int kSteps = 16;
 constexpr int kPatterns = 4;
 constexpr int kSongBars = 16;
-constexpr int kSounds = 16;
+constexpr int kPadSounds = 16;
+constexpr int kPreviewSlot = 16; // extra slot used to audition sounds
+constexpr int kSounds = 17;
 constexpr int kVoices = 32;
 constexpr int kBlock = 256;       // internal processing block (frames)
 

@@ -1,6 +1,7 @@
 #include "Synth.h"
 
 #include <cmath>
+#include <algorithm>
 #include <cstdint>
 
 namespace beatlab {
@@ -212,23 +213,100 @@ std::vector<float> scratch(int sr) {
 } // namespace
 
 void SoundBank::build(int sr) {
+    std::lock_guard<std::mutex> guard(lock_);
     sampleRate = sr;
-    sounds[0] = kick(sr);
-    sounds[1] = snare(sr);
-    sounds[2] = hat(sr, 0.12f, 45.f);
-    sounds[3] = hat(sr, 0.6f, 6.f);
-    sounds[4] = clap(sr);
-    sounds[5] = rim(sr);
-    sounds[6] = bass808(sr, 65.41f);   // C2
-    sounds[7] = bass808(sr, 77.78f);   // D#2
-    sounds[8] = tom(sr, 130.f, 90.f);
-    sounds[9] = tom(sr, 220.f, 160.f);
-    sounds[10] = shaker(sr);
-    sounds[11] = crash(sr);
-    sounds[12] = vocal(sr, 220.f, 800.f, 1200.f);
-    sounds[13] = vocal(sr, 330.f, 500.f, 900.f);
-    sounds[14] = riser(sr);
-    sounds[15] = scratch(sr);
+    builtin_[0] = kick(sr);
+    builtin_[1] = snare(sr);
+    builtin_[2] = hat(sr, 0.12f, 45.f);
+    builtin_[3] = hat(sr, 0.6f, 6.f);
+    builtin_[4] = clap(sr);
+    builtin_[5] = rim(sr);
+    builtin_[6] = bass808(sr, 65.41f);   // C2
+    builtin_[7] = bass808(sr, 77.78f);   // D#2
+    builtin_[8] = tom(sr, 130.f, 90.f);
+    builtin_[9] = tom(sr, 220.f, 160.f);
+    builtin_[10] = shaker(sr);
+    builtin_[11] = crash(sr);
+    builtin_[12] = vocal(sr, 220.f, 800.f, 1200.f);
+    builtin_[13] = vocal(sr, 330.f, 500.f, 900.f);
+    builtin_[14] = riser(sr);
+    builtin_[15] = scratch(sr);
+    builtin_[kPreviewSlot].assign(256, 0.f);  // silence until something is previewed
+    for (int s = 0; s < kSounds; ++s) {
+        if (sources_[s]) install(s, render(*sources_[s]));  // user samples follow the new rate
+        else active[s].store(&builtin_[s], std::memory_order_release);
+    }
+    built_ = true;
+}
+
+std::unique_ptr<std::vector<float>> SoundBank::render(const Source &src) const {
+    if (src.builtin >= 0) return std::make_unique<std::vector<float>>(builtin_[src.builtin]);
+    auto out = std::make_unique<std::vector<float>>();
+    if (src.mono.empty() || src.rate <= 0) {
+        out->assign(256, 0.f);
+        return out;
+    }
+    // Linear resampling to the engine rate.
+    const double step = static_cast<double>(src.rate) / sampleRate;
+    const size_t n = static_cast<size_t>((src.mono.size() - 1) / step) + 1;
+    out->resize(std::max<size_t>(n, 2));
+    for (size_t i = 0; i < out->size(); ++i) {
+        double pos = i * step;
+        size_t k = static_cast<size_t>(pos);
+        if (k + 1 >= src.mono.size()) { (*out)[i] = src.mono.back(); continue; }
+        float f = static_cast<float>(pos - k);
+        (*out)[i] = src.mono[k] + (src.mono[k + 1] - src.mono[k]) * f;
+    }
+    // Short fades so a cut sample does not click.
+    const size_t fade = std::min<size_t>(out->size() / 4, static_cast<size_t>(sampleRate / 500));
+    for (size_t i = 0; i < fade; ++i) {
+        float g = static_cast<float>(i) / fade;
+        (*out)[i] *= g;
+        (*out)[out->size() - 1 - i] *= g;
+    }
+    return out;
+}
+
+void SoundBank::install(int slot, std::unique_ptr<std::vector<float>> buffer) {
+    const auto now = std::chrono::steady_clock::now();
+    // Free buffers retired long enough ago that no voice can still be reading them.
+    retired_.erase(std::remove_if(retired_.begin(), retired_.end(), [&](const Retired &r) {
+        return now - r.at > std::chrono::seconds(30);
+    }), retired_.end());
+    active[slot].store(buffer.get(), std::memory_order_release);
+    if (owned_[slot]) retired_.push_back(Retired{std::move(owned_[slot]), now});
+    owned_[slot] = std::move(buffer);
+}
+
+void SoundBank::setCustom(int slot, const float *data, size_t frames, int srcRate) {
+    if (slot < 0 || slot >= kSounds) return;
+    std::lock_guard<std::mutex> guard(lock_);
+    auto src = std::make_unique<Source>();
+    src->mono.assign(data, data + frames);
+    src->rate = srcRate;
+    if (built_) install(slot, render(*src));
+    sources_[slot] = std::move(src);
+}
+
+void SoundBank::useBuiltin(int slot, int source) {
+    if (slot < 0 || slot >= kSounds || source < 0 || source >= kPadSounds) return;
+    if (slot == source) { reset(slot); return; }
+    std::lock_guard<std::mutex> guard(lock_);
+    auto src = std::make_unique<Source>();
+    src->builtin = source;
+    if (built_) install(slot, render(*src));
+    sources_[slot] = std::move(src);
+}
+
+void SoundBank::reset(int slot) {
+    if (slot < 0 || slot >= kSounds) return;
+    std::lock_guard<std::mutex> guard(lock_);
+    if (!sources_[slot]) return;
+    sources_[slot].reset();
+    if (!built_) return;
+    const auto now = std::chrono::steady_clock::now();
+    active[slot].store(&builtin_[slot], std::memory_order_release);
+    if (owned_[slot]) retired_.push_back(Retired{std::move(owned_[slot]), now});
 }
 
 } // namespace beatlab

@@ -92,5 +92,15 @@ class EngineController {
     /** Output latency in ms (measured, or estimated from the buffer until measured). 0 = not known yet. */
     fun latencyMs(): Int = if (started) NativeEngine.nativeGetLatencyMs().toInt() else 0
     fun audioInfo(): IntArray = NativeEngine.nativeGetAudioInfo()
+    fun loadSample(slot: Int, data: FloatArray, sampleRate: Int) = NativeEngine.nativeLoadSample(slot, data, sampleRate)
+    fun useBuiltin(slot: Int, source: Int) = NativeEngine.nativeUseBuiltin(slot, source)
+    fun resetSample(slot: Int) = NativeEngine.nativeResetSample(slot)
+
+    /** Plays a library sound through the preview slot. */
+    fun preview(data: FloatArray, sampleRate: Int) {
+        NativeEngine.nativeLoadSample(NativeEngine.PREVIEW_SLOT, data, sampleRate)
+        NativeEngine.nativeTriggerPad(NativeEngine.PREVIEW_SLOT, 0.9f, 0f)
+    }
+
     fun renderOffline(bars: Int, song: Boolean, solo: Int): FloatArray = NativeEngine.nativeRenderOffline(bars, song, solo)
 }

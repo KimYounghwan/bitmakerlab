@@ -274,34 +274,3 @@ fun MyBeatsScreen(nav: NavHostController, studio: StudioViewModel) {
         )
     }
 }
-
-/** Audition all 16 built-in sounds. */
-@Composable
-fun SoundsScreen(nav: NavHostController, studio: StudioViewModel) {
-    val names = stringArrayResource(R.array.sound_names)
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.nav_sounds), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = BL.Text)
-            Text(stringResource(R.string.sounds_help), fontSize = 12.sp, color = BL.Muted)
-            LazyVerticalGrid(columns = GridCells.Fixed(2), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(names.indices.toList()) { i ->
-                    Row(
-                        Modifier
-                            .height(56.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(BL.Surface)
-                            .clickable(role = Role.Button) { studio.audition(i) }
-                            .padding(horizontal = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(BL.SoundColors[i]))
-                        Text(names[i], fontSize = 14.sp, color = BL.Text, modifier = Modifier.weight(1f))
-                        Icon(AppIcons.Play, contentDescription = null, tint = BL.Muted, modifier = Modifier.size(16.dp))
-                    }
-                }
-            }
-        }
-        MainBottomNav(nav, 3)
-    }
-}

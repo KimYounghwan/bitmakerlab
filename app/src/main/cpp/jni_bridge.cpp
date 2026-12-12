@@ -15,6 +15,7 @@ AudioEngine *engine() {
 }
 bool validTrack(int t) { return t >= 0 && t < beatlab::kTracks; }
 bool validSound(int s) { return s >= 0 && s < beatlab::kSounds; }
+// The bank is built when the stream opens; loading a sample before that just records it.
 } // namespace
 
 #define JNI_FN(name) Java_com_beatlab_app_audio_NativeEngine_##name
@@ -114,7 +115,9 @@ JNIEXPORT void JNICALL JNI_FN(nativeGetMeters)(JNIEnv *env, jobject, jfloatArray
 JNIEXPORT jfloatArray JNICALL JNI_FN(nativeGetSoundPeaks)(JNIEnv *env, jobject, jint sound, jint bins) {
     jfloatArray arr = env->NewFloatArray(bins);
     if (!validSound(sound) || bins <= 0) return arr;
-    const auto &data = engine()->bank().sounds[sound];
+    const AudioEngine *e = engine();
+    if (!e->bank().built()) return arr;
+    const auto &data = *e->bank().get(sound);
     if (data.empty()) return arr;
     std::vector<float> peaks(bins, 0.f);
     const size_t per = std::max<size_t>(1, data.size() / bins);
@@ -125,6 +128,21 @@ JNIEXPORT jfloatArray JNICALL JNI_FN(nativeGetSoundPeaks)(JNIEnv *env, jobject, 
     }
     env->SetFloatArrayRegion(arr, 0, bins, peaks.data());
     return arr;
+}
+
+JNIEXPORT void JNICALL JNI_FN(nativeLoadSample)(JNIEnv *env, jobject, jint slot, jfloatArray data, jint sampleRate) {
+    if (!validSound(slot) || data == nullptr) return;
+    const jsize n = env->GetArrayLength(data);
+    if (n <= 0) return;
+    jfloat *p = env->GetFloatArrayElements(data, nullptr);
+    engine()->bank().setCustom(slot, p, static_cast<size_t>(n), sampleRate);
+    env->ReleaseFloatArrayElements(data, p, JNI_ABORT);
+}
+JNIEXPORT void JNICALL JNI_FN(nativeUseBuiltin)(JNIEnv *, jobject, jint slot, jint source) {
+    engine()->bank().useBuiltin(slot, source);
+}
+JNIEXPORT void JNICALL JNI_FN(nativeResetSample)(JNIEnv *, jobject, jint slot) {
+    engine()->bank().reset(slot);
 }
 
 JNIEXPORT jfloatArray JNICALL JNI_FN(nativeRenderOffline)(JNIEnv *env, jobject, jint bars, jboolean song, jint solo) {

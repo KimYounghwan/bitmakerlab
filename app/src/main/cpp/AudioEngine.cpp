@@ -37,7 +37,7 @@ bool AudioEngine::openStream() {
     LOGI("audio path: api=%d lowLatency=%d exclusive=%d", info_[0].load(), info_[1].load(), info_[2].load());
 
     const int sr = stream_->getSampleRate();
-    if (sr != bank_.sampleRate || bank_.sounds[0].empty() || !renderer_) {
+    if (sr != bank_.sampleRate || !bank_.built() || !renderer_) {
         bank_.build(sr);  // the stream is not started yet, so the audio thread is idle
         renderer_ = std::make_unique<Renderer>(state_, bank_, true);
     }
@@ -96,7 +96,7 @@ void AudioEngine::onErrorAfterClose(oboe::AudioStream *stream, oboe::Result erro
 }
 
 std::vector<float> AudioEngine::renderOffline(int bars, bool songMode, int soloTrack) {
-    if (bank_.sounds[0].empty()) bank_.build(48000);
+    if (!bank_.built()) bank_.build(48000);
     Renderer offline(state_, bank_, false);
     offline.setOffline(songMode, soloTrack, bars * 16L);
     const float bpm = state_.bpm.load();

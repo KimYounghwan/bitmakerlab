@@ -23,6 +23,7 @@ public:
     void audioInfo(int out[6]) const;
     int sampleRate() const { return bank_.sampleRate; }
     const SoundBank &bank() const { return bank_; }
+    SoundBank &bank() { return bank_; }
 
     // Offline render of `bars` bars (stereo interleaved). Runs on the caller's thread.
     std::vector<float> renderOffline(int bars, bool songMode, int soloTrack);

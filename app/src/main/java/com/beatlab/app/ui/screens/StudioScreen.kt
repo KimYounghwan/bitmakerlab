@@ -297,6 +297,7 @@ fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioS
     val playhead = rememberPlayhead(studio, state.playing)
     var soundPickerFor by remember { mutableStateOf<Int?>(null) }
     val pattern = project.patterns[state.editPattern]
+    val slotNames = (0 until 16).map { studio.slotName(project, it, names.toList()) }
 
     LaunchedEffect(playhead) {
         if (playhead >= 0 && state.playing && !state.songMode) studio.setPage(playhead / 8)
@@ -390,7 +391,7 @@ fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioS
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Dot(if (track.mute) BL.Disabled else BL.SoundColors[track.sound])
-                            Text(names[track.sound], fontSize = 11.sp, color = BL.Text, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+                            Text(slotNames[track.sound], fontSize = 11.sp, color = BL.Text, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
                         }
                     }
                 }
@@ -400,7 +401,7 @@ fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioS
                             for (i in 0 until 8) {
                                 val idx = state.page * 8 + i
                                 val v = pattern.velocity(t, idx)
-                                val cd = stringResource(R.string.cd_step, names[project.tracks[t].sound], idx + 1)
+                                val cd = stringResource(R.string.cd_step, slotNames[project.tracks[t].sound], idx + 1)
                                 Box(
                                     Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(8.dp))
                                         .background(cellColor(v, idx))
@@ -424,7 +425,7 @@ fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioS
         Card(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp).guideTarget(targets, GuideTarget.SETTINGS).fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.track_settings, names[track.sound]), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = BL.Text, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.track_settings, slotNames[track.sound]), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = BL.Text, modifier = Modifier.weight(1f))
                     Text(stringResource(R.string.seq_gesture_hint), fontSize = 11.sp, color = BL.Muted)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -439,7 +440,7 @@ fun SequencerTab(nav: NavHostController, studio: StudioViewModel, state: StudioS
 
     soundPickerFor?.let { trackIdx ->
         SoundPickerDialog(
-            names = names.toList(),
+            names = slotNames,
             selected = project.tracks[trackIdx].sound,
             onPick = { studio.setTrackSound(trackIdx, it) },
             onDismiss = { soundPickerFor = null },

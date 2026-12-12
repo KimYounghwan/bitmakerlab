@@ -15,6 +15,8 @@ object NativeEngine {
     const val PATTERNS = 4
     const val SONG_BARS = 16
     const val SOUNDS = 16
+    /** Extra engine slot used to audition library sounds without touching a pad. */
+    const val PREVIEW_SLOT = 16
     const val METERS = TRACKS + 2 // tracks, pad bus, master
 
     object TrackParam {
@@ -66,5 +68,8 @@ object NativeEngine {
     external fun nativeGetAudioInfo(): IntArray
     external fun nativeGetMeters(out: FloatArray)
     external fun nativeGetSoundPeaks(sound: Int, bins: Int): FloatArray
+    external fun nativeLoadSample(slot: Int, data: FloatArray, sampleRate: Int)
+    external fun nativeUseBuiltin(slot: Int, source: Int)
+    external fun nativeResetSample(slot: Int)
     external fun nativeRenderOffline(bars: Int, songMode: Boolean, soloTrack: Int): FloatArray
 }

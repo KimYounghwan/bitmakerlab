@@ -70,7 +70,7 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
     val names = stringArrayResource(R.array.sound_names)
     val sel = state.selectedPad
     val edit = project.sounds[sel]
-    val peaks = remember(sel) { studio.peaks(sel, 48) }
+    val peaks = remember(sel, edit.source) { studio.peaks(sel, 48) }
     // Output latency, refreshed once a second (display only; no timing depends on this).
     val latency by produceState(0) {
         while (true) {
@@ -79,6 +79,8 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
         }
     }
     var latencyWarningDismissed by rememberSaveable { mutableStateOf(false) }
+    var soundSheetFor by remember { mutableStateOf<Int?>(null) }
+    val slotNames = (0 until 16).map { studio.slotName(project, it, names.toList()) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         StudioHeader(
@@ -121,9 +123,11 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
                             )
                         } else {
                             Pad(
-                                label = names[i], color = BL.SoundColors[i], selected = i == sel,
+                                label = slotNames[i], color = BL.SoundColors[i], selected = i == sel,
                                 modifier = Modifier.weight(1f),
                                 onDown = { studio.padDown(i, 0.9f) }, onUp = { studio.padUp(i) },
+                                // Long-press changes the pad's sound (not while note repeat holds the pad).
+                                onLongPress = if (state.noteRepeat) null else ({ soundSheetFor = i }),
                             )
                         }
                     }
@@ -140,7 +144,7 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
         Card(Modifier.padding(16.dp).guideTarget(targets, GuideTarget.SAMPLE).fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.sample_edit, names[sel]), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = BL.Text, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.sample_edit, slotNames[sel]), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = BL.Text, modifier = Modifier.weight(1f))
                     ToggleChip(stringResource(R.string.reverse), edit.reversed, Modifier) {
                         studio.updateSound(sel, "reverse") { it.copy(reversed = !it.reversed) }
                     }
@@ -152,15 +156,19 @@ fun PadsTab(nav: NavHostController, studio: StudioViewModel, state: StudioState,
                 LabeledSlider(stringResource(R.string.trim_end), "${(edit.trimEnd * 100).roundToInt()}%", edit.trimEnd, 0.05f..1f) { v ->
                     studio.updateSound(sel, "trim") { it.copy(trimEnd = v.coerceAtLeast(it.trimStart + 0.05f)) }
                 }
+                Text(stringResource(R.string.pad_long_press_hint), fontSize = 11.sp, color = BL.Disabled)
                 LabeledSlider(stringResource(R.string.gain), stringResource(R.string.db_format, edit.gainDb), edit.gainDb, -24f..12f) { v ->
                     studio.updateSound(sel, "gain") { it.copy(gainDb = (v * 2).roundToInt() / 2f) }
                 }
             }
         }
     }
+
+    soundSheetFor?.let { slot -> PadSoundSheet(studio, project, slot) { soundSheetFor = null } }
 }
 
 private const val HIGH_LATENCY_MS = 60
+private const val LONG_PRESS_MS = 550L
 
 @Composable
 private fun LatencyWarning(latency: Int, onDismiss: () -> Unit) {
@@ -197,10 +205,11 @@ fun ToggleChip(text: String, on: Boolean, modifier: Modifier, onClick: () -> Uni
 
 /** A drum pad that sounds on touch-down (not on release) and supports multi-touch. */
 @Composable
-fun Pad(label: String, color: Color, selected: Boolean, modifier: Modifier, onDown: () -> Unit, onUp: () -> Unit) {
+fun Pad(label: String, color: Color, selected: Boolean, modifier: Modifier, onDown: () -> Unit, onUp: () -> Unit, onLongPress: (() -> Unit)? = null) {
     var pressed by remember { mutableStateOf(false) }
     val down by rememberUpdatedState(onDown)
     val up by rememberUpdatedState(onUp)
+    val longPress by rememberUpdatedState(onLongPress)
     Column(
         modifier
             .aspectRatio(1f)
@@ -214,9 +223,19 @@ fun Pad(label: String, color: Color, selected: Boolean, modifier: Modifier, onDo
                     awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     down()
                     pressed = true
-                    while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        if (event.changes.none { it.pressed }) break
+                    val released = withTimeoutOrNull(LONG_PRESS_MS) {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (event.changes.none { it.pressed }) break
+                        }
+                        true
+                    }
+                    if (released == null) {
+                        longPress?.invoke()
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (event.changes.none { it.pressed }) break
+                        }
                     }
                     pressed = false
                     up()

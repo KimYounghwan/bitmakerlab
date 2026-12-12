@@ -36,6 +36,8 @@ data class Pattern(
 
 @Serializable
 data class SoundEdit(
+    /** What the pad slot plays: null = its own built-in sound, "builtin:<n>" = built-in sound n, else a user sound id. */
+    val source: String? = null,
     val trimStart: Float = 0f,
     val trimEnd: Float = 1f,
     val gainDb: Float = 0f,
@@ -70,6 +72,20 @@ data class Project(
         val DEFAULT_TRACK_SOUNDS = listOf(0, 1, 2, 3, 4, 6) // kick, snare, closed hat, open hat, clap, 808
     }
 }
+
+/** A sound the user imported from a file (stored decoded, mono). */
+@Serializable
+data class UserSound(
+    val id: String,
+    val name: String,
+    val sampleRate: Int,
+    val frames: Int,
+    val addedAt: Long = System.currentTimeMillis(),
+) {
+    val seconds: Float get() = frames.toFloat() / sampleRate
+}
+
+const val BUILTIN_PREFIX = "builtin:"
 
 @Serializable
 data class ProjectSummary(val id: String, val name: String, val bpm: Float, val key: String, val seconds: Int, val updatedAt: Long)

@@ -52,5 +52,6 @@ object AppIcons {
     val Headphones = icon("headphones", "M3 18v-6a9 9 0 0 1 18 0v6", "M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z")
     val ChevronDown = icon("chevron_down", "M6 9l6 6 6-6")
     val Trash = icon("trash", "M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15")
+    val External = icon("external", "M14 3h7v7M21 3l-9 9", "M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5")
     val Share = icon("share", "M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7", "M16 6l-4-4-4 4", "M12 2v13")
 }
